@@ -1,7 +1,7 @@
 /**
  * 2D coach skeleton and forward kinematics. Pure and worklet-safe (runs on the UI thread every frame).
  *
- * Units: 1 = 1/82 of a standing coach. y grows downwards (SVG), ground is y = 0 for grounded poses.
+ * Units: 1 = 1/92 of a standing coach (head ≈ 37% of the height, like the reference sheet). y grows downwards (SVG), ground is y = 0 for grounded poses.
  * Angles in degrees, positive = counter-clockwise on screen. A bone's absolute angle is measured
  * from "pointing down": dir(0) = down, dir(90) = right (forward in side view), dir(180) = up.
  * Each joint angle is relative to its parent bone:
@@ -63,14 +63,14 @@ export type Solved = {
 };
 
 export const BONES = {
-  spine: 19, // pelvis → chest (shoulder line)
-  neck: 4, // chest → neck top
-  head: 14, // neck top → head center
-  upperArm: 11,
-  forearm: 10,
-  thigh: 13,
-  shin: 12,
-  foot: 5,
+  spine: 23, // pelvis → chest (shoulder line)
+  neck: 3, // chest → neck top
+  head: 17, // neck top → head center (a short neck shows under the head)
+  upperArm: 12.5,
+  forearm: 11.5,
+  thigh: 14.5,
+  shin: 13.5,
+  foot: 6,
   shoulder: 9, // half shoulder width (front view)
   hip: 5, // half hip width (front view)
   headRadius: 17,
@@ -98,7 +98,7 @@ export const ANGLE_KEYS = [
 
 export const STAND: Pose = {
   x: 0,
-  y: -26,
+  y: -30,
   rot: 0,
   spine: 0,
   neck: 0,
@@ -199,21 +199,21 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   return out;
 }
 
-// How far each joint's flesh/shoe reaches below the joint, for grounding.
+// How far each joint's flesh/shoe (outline included) reaches below the joint, for grounding.
 const GROUND_PAD: Partial<Record<Joint, number>> = {
-  pelvis: 6,
-  chest: 7,
-  head: BONES.headRadius,
-  elbowL: 3.5,
-  elbowR: 3.5,
-  wristL: 3,
-  wristR: 3,
-  kneeL: 4.5,
-  kneeR: 4.5,
-  ankleL: 3,
-  ankleR: 3,
-  toeL: 2.5,
-  toeR: 2.5,
+  pelvis: 8,
+  chest: 9,
+  head: BONES.headRadius + 2,
+  elbowL: 5.5,
+  elbowR: 5.5,
+  wristL: 5,
+  wristR: 5,
+  kneeL: 6.5,
+  kneeR: 6.5,
+  ankleL: 5.8,
+  ankleR: 5.8,
+  toeL: 6,
+  toeR: 6,
 };
 
 /** Moves the pose vertically so its lowest point rests `lift` units above the ground (y = 0). */

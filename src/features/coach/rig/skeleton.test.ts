@@ -42,7 +42,7 @@ describe('solve (forward kinematics)', () => {
 
 describe('ground', () => {
   it('puts the lowest point on y = 0, or `lift` above it', () => {
-    const shoe = 3;
+    const shoe = 6; // GROUND_PAD.toe: the flat sneaker's toe is the lowest point
     close(solve(ground(STAND, 'side'), 'side').p.ankleL.y + shoe, 0);
     close(solve(ground(STAND, 'side', 5), 'side').p.ankleL.y + shoe, -5);
   });

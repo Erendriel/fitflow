@@ -85,18 +85,18 @@ export const minTouch = 44;
 
 // Coach characters (src/features/coach). Flat fills, no outlines: shapes of one color merge into a silhouette.
 export const coachColors = {
-  ink: '#161A16', // face features
+  outline: '#3A2219', // warm dark brown line art (never pure black)
+  ink: '#2A1812', // eyes and small face strokes
+  mouth: '#7A2E2A',
   shine: '#FFFFFF', // eye highlights
-  blush: '#FF8F7A',
-  tongue: '#FF6F6F',
+  blush: '#F4927E',
+  tongue: '#F07D7D',
   teeth: '#F5F7F2',
   bone: '#EEE7D2',
-  boneShade: '#BDB49B',
-  shoe: '#EEF1EA',
+  boneShade: '#C9BFA4',
   sweat: '#7CC8FF',
   steam: '#E3E7DF',
   zzz: '#AEB9C9',
-  sparkle: colors.primary,
   cobweb: '#C9CCC4',
   flash: '#FFFFFF',
   iron: '#7D857E', // dumbbells
@@ -108,6 +108,37 @@ export const coachColors = {
   grass: '#6E9A3A',
   grassLight: '#8DBA52',
   ghost: '#E6F0EB',
+  // Per coach. accent: lime is Gymbro's (and the brand's), purple is Gymsis's. band = default wristbands.
+  // Starter kit is near-black like the reference sheet, lifted to charcoal so it still separates from the dark UI.
+  bro: {
+    skin: '#EFB283',
+    skinShade: '#D48F62',
+    hair: '#4A2C20',
+    hairShade: '#2F1A12',
+    accent: colors.primary,
+    band: '#2B272E',
+    top: '#3A3640',
+    topShade: '#2A2630',
+    bottom: '#3A3640',
+    bottomShade: '#2A2630',
+    shoe: '#2E2A31',
+    sole: '#F1EEE8',
+  },
+  sis: {
+    skin: '#F6C7A2',
+    skinShade: '#E3A47F',
+    hair: '#46261F',
+    hairShade: '#2C1612',
+    accent: '#A77BF0',
+    scrunchie: colors.primary,
+    band: '#2B272E',
+    top: '#3D2F4A',
+    topShade: '#2C2236',
+    bottom: '#322E3A',
+    bottomShade: '#24212B',
+    shoe: '#2E2A31',
+    sole: '#F1EEE8',
+  },
   // Sweatband cosmetics (shop codes). null/absent = the coach's default band.
   bands: {
     'band-coral': '#FF7468',
@@ -123,25 +154,5 @@ export const coachColors = {
     boxer: { top: '#F4C34A', topShade: '#CC9E33', bottom: '#D94040', bottomShade: '#B03232', gloves: '#E53935', wraps: '#F5F7F2' },
     yoga: { top: '#B5D4C1', topShade: '#93B39F', bottom: '#9A90C8', bottomShade: '#7C73A8' },
     superhero: { top: '#3D6BFF', topShade: '#2D52C8', bottom: '#2D52C8', bottomShade: '#233F9C', accent: '#FFD23F', cape: '#E5383B' },
-  },
-  bro: {
-    skin: '#B97A56',
-    skinShade: '#9A6344',
-    hair: '#2A1D17',
-    band: '#FF7A45',
-    top: colors.primary,
-    topShade: '#9DC352',
-    bottom: '#4A5872',
-    bottomShade: '#38435A',
-  },
-  sis: {
-    skin: '#F0C29A',
-    skinShade: '#D4A27A',
-    hair: '#9A4426',
-    band: colors.primary,
-    top: '#A587FF',
-    topShade: '#8467E0',
-    bottom: '#4E5778',
-    bottomShade: '#3B4360',
   },
 } as const;

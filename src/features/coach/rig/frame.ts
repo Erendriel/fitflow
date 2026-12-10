@@ -3,12 +3,12 @@ import { BONES, JOINTS, solve, STAND, type Pose, type View } from './skeleton';
 export type ViewBox = [number, number, number, number];
 
 /** Relaxed front pose for the head-and-shoulders avatar. */
-export const BUST_POSE: Pose = { ...STAND, shoulderL: -12, shoulderR: 12, elbowL: 10, elbowR: -10 };
+export const BUST_POSE: Pose = { ...STAND, shoulderL: -24, shoulderR: 24, elbowL: 14, elbowR: -14 };
 
 /** Square crop around the bust's head, with room above for mood extras (zzz, steam). */
 export function bustViewBox(): ViewBox {
   const { head } = solve(BUST_POSE, 'front').p;
-  return [head.x - 34, head.y - 37, 68, 68];
+  return [head.x - 34, head.y - 35, 68, 68];
 }
 
 /** Box that holds every pose of a demo (hair, hands and the widest physique included). */
@@ -17,7 +17,7 @@ export function figureViewBox(poses: readonly Pose[], view: View): ViewBox {
   for (const pose of poses) {
     const { p } = solve(pose, view);
     for (const j of JOINTS) {
-      const pad = j === 'head' ? BONES.headRadius + 9 : 9;
+      const pad = j === 'head' ? BONES.headRadius + 19 : 10; // hair tufts and the ponytail reach ~18 past the skull
       x0 = Math.min(x0, p[j].x - pad);
       y0 = Math.min(y0, p[j].y - pad);
       x1 = Math.max(x1, p[j].x + pad);
