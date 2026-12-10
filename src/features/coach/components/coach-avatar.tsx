@@ -10,18 +10,20 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import type { CoachId, Mood } from '@/features/retention';
+import type { CoachId } from '@/features/retention';
 import { coachColors, radius } from '@/shared/theme';
 
-import { coachLabel } from '../coaches';
+import { coachLabel, type CoachMood, type LiveMood } from '../coaches';
 import type { BandId, OutfitId } from '../outfits';
 import type { Physique } from '../services/physique';
 import { CoachFace } from './coach-face';
+import { CoachGrave, useGraveExit } from './coach-grave';
 import { usePop } from './use-pop';
 
 export type CoachAvatarProps = {
   coach: CoachId;
-  mood: Mood;
+  /** 'gone' shows the gravestone; leaving it shakes the stone and pops the coach back. */
+  mood: CoachMood;
   physique?: Physique;
   outfit?: OutfitId;
   band?: BandId | null;
@@ -29,10 +31,30 @@ export type CoachAvatarProps = {
 };
 
 /** Loop length per mood: fast and bouncy when hyped, slow breathing when chill. */
-const IDLE_MS: Record<Mood, number> = { hyped: 700, proud: 1800, happy: 1600, chill: 3200, bored: 4000, grumpy: 2400, angry: 900 };
+const IDLE_MS: Record<LiveMood, number> = { hyped: 700, proud: 1800, happy: 1600, chill: 3200, bored: 4000, grumpy: 2400, angry: 900 };
 
 /** Head-and-shoulders companion with a gentle per-mood idle loop (UI thread; static when motion is reduced). */
-export function CoachAvatar({ coach, mood, physique = 'fit', outfit = 'starter', band = null, size }: CoachAvatarProps) {
+export function CoachAvatar(props: CoachAvatarProps) {
+  const { coach, mood, band, outfit, size } = props;
+  const { showGrave, shakeStyle } = useGraveExit(mood === 'gone');
+  const { popStyle, flashStyle } = usePop(showGrave ? 'grave' : 'alive');
+  return (
+    <Animated.View style={popStyle}>
+      {showGrave ? (
+        <Animated.View style={shakeStyle} accessible accessibilityRole="image" accessibilityLabel={coachLabel(coach, 'gone')}>
+          <CoachGrave coach={coach} band={band} outfit={outfit} size={size} />
+        </Animated.View>
+      ) : (
+        <LiveAvatar {...props} mood={mood === 'gone' ? 'angry' : mood} />
+      )}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Animated.View style={[styles.flash, flashStyle]} />
+      </View>
+    </Animated.View>
+  );
+}
+
+function LiveAvatar({ coach, mood, physique = 'fit', outfit = 'starter', band = null, size }: CoachAvatarProps & { mood: LiveMood }) {
   const reduced = useReducedMotion();
   const phase = useSharedValue(0);
   useEffect(() => {

@@ -4,9 +4,10 @@
  * Flat fills with no outlines: overlapping shapes of one color merge into one silhouette, so muscles are
  * just circles on the limb capsules. Head features are authored in head-local units (radius 17, y down).
  */
-import type { CoachId, Mood } from '@/features/retention';
+import type { CoachId } from '@/features/retention';
 import { coachColors } from '@/shared/theme';
 
+import type { LiveMood } from '../coaches';
 import type { BandId, OutfitId } from '../outfits';
 import type { Physique } from '../services/physique';
 import { BONES, dir, solve, type Pose, type Solved, type Vec, type View } from './skeleton';
@@ -47,12 +48,12 @@ export function lerpParams(a: PhysiqueParams, b: PhysiqueParams, t: number): Phy
   };
 }
 
-export type Shape = { d: string; fill: string; stroke?: string; width?: number };
+export type Shape = { d: string; fill: string; stroke?: string; width?: number; opacity?: number };
 export type CoachShapes = { body: Shape[]; extras: Shape[] };
 export type ShapeInput = {
   coach: CoachId;
   pose: Pose;
-  mood: Mood;
+  mood: LiveMood;
   view: View;
   physique: PhysiqueParams;
   /** Bones instead of flesh. A structural switch (different shape list), so it is not interpolated. */
@@ -157,7 +158,8 @@ type Face = {
   steam: boolean;
 };
 
-const FACES: Record<Mood, Face> = {
+// 'gone' (the gravestone) is drawn by rig/grave.ts.
+const FACES: Record<LiveMood, Face> = {
   hyped: { eyes: 'smile', mouth: 'grin', brow: [-6.8, -7.4], blush: true, sparkle: 2, zzz: 0, sweat: false, steam: false },
   proud: { eyes: 'smile', mouth: 'smirk', brow: [-6.2, -7.4], blush: true, sparkle: 1, zzz: 0, sweat: false, steam: false },
   happy: { eyes: 'open', mouth: 'smile', brow: [-5.8, -6.4], blush: true, sparkle: 0, zzz: 0, sweat: false, steam: false },

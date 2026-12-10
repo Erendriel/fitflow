@@ -100,6 +100,14 @@ export const coachColors = {
   cobweb: '#C9CCC4',
   flash: '#FFFFFF',
   iron: '#7D857E', // dumbbells
+  // 'gone' mood: the coach's gravestone
+  stone: '#8E968E',
+  stoneShade: '#747C74',
+  stoneBase: '#5E655E',
+  carve: '#545B54',
+  grass: '#6E9A3A',
+  grassLight: '#8DBA52',
+  ghost: '#E6F0EB',
   // Sweatband cosmetics (shop codes). null/absent = the coach's default band.
   bands: {
     'band-coral': '#FF7468',

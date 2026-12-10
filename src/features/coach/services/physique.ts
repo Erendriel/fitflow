@@ -20,7 +20,7 @@ export function physiqueFor({ mood, comebackRepairedRecently, streak }: Physique
       return 'lean';
     case 'grumpy':
       return 'skinny';
-    case 'angry':
-      return 'skeleton';
+    default:
+      return 'skeleton'; // angry, and 'gone' once it lands (the grave hides the body anyway)
   }
 }

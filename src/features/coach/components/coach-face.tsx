@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
-import type { CoachId, Mood } from '@/features/retention';
+import type { CoachId } from '@/features/retention';
 
+import type { LiveMood } from '../coaches';
 import type { BandId, OutfitId } from '../outfits';
 import { BUST_POSE, bustViewBox } from '../rig/frame';
 import { buildCoachShapes, PHYSIQUE_PARAMS } from '../rig/shapes';
@@ -10,7 +11,7 @@ import type { Physique } from '../services/physique';
 
 export type CoachFaceProps = {
   coach: CoachId;
-  mood: Mood;
+  mood: LiveMood;
   physique?: Physique;
   outfit?: OutfitId;
   band?: BandId | null;

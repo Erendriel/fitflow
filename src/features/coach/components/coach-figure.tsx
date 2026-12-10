@@ -12,16 +12,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import type { CoachId, Mood } from '@/features/retention';
+import type { CoachId } from '@/features/retention';
 import { coachColors, motion, radius } from '@/shared/theme';
 
-import { coachLabel } from '../coaches';
+import { coachLabel, type CoachMood, type LiveMood } from '../coaches';
 import type { BandId, OutfitId } from '../outfits';
 import { FRONT_STAND, type ExerciseDemo } from '../poses';
 import { figureViewBox } from '../rig/frame';
 import { buildCoachShapes, lerpParams, PHYSIQUE_PARAMS, type CoachShapes, type Shape } from '../rig/shapes';
 import { ground, lerpPose, STAND, type Pose, type View as RigView } from '../rig/skeleton';
 import type { Physique } from '../services/physique';
+import { CoachGrave, useGraveExit } from './coach-grave';
 import { usePop } from './use-pop';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -33,7 +34,8 @@ export type CoachFigureProps = {
   demo?: ExerciseDemo;
   pose?: Pose;
   view?: RigView;
-  mood?: Mood;
+  /** 'gone' shows the gravestone instead of the body (physique and outfit then only decorate the grave). */
+  mood?: CoachMood;
   physique?: Physique;
   outfit?: OutfitId;
   band?: BandId | null;
@@ -44,11 +46,32 @@ export type CoachFigureProps = {
   accessibilityLabel?: string;
 };
 
+/** Full-body coach, or its gravestone when `mood` is 'gone'. Leaving 'gone' shakes the stone, then pops the coach out. */
+export function CoachFigure(props: CoachFigureProps) {
+  const { coach, mood = 'happy', band, outfit, size, accessibilityLabel } = props;
+  const { showGrave, shakeStyle } = useGraveExit(mood === 'gone');
+  const { popStyle, flashStyle } = usePop(showGrave ? 'grave' : 'alive');
+  return (
+    <Animated.View style={popStyle}>
+      {showGrave ? (
+        <Animated.View style={shakeStyle} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel ?? coachLabel(coach, 'gone')}>
+          <CoachGrave coach={coach} band={band} outfit={outfit} size={size} />
+        </Animated.View>
+      ) : (
+        <RiggedFigure {...props} mood={mood === 'gone' ? 'angry' : mood} />
+      )}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Animated.View style={[styles.flash, flashStyle]} />
+      </View>
+    </Animated.View>
+  );
+}
+
 /**
  * Full-body coach. Every frame runs on the UI thread: a frame callback advances the clock, a derived value
  * interpolates the pose and rebuilds the path strings, and each <Path> reads its `d` through animatedProps.
  */
-export function CoachFigure({
+function RiggedFigure({
   coach,
   demo,
   pose,
@@ -60,7 +83,7 @@ export function CoachFigure({
   size,
   playing,
   accessibilityLabel,
-}: CoachFigureProps) {
+}: CoachFigureProps & { mood?: LiveMood }) {
   const reduced = useReducedMotion();
   const d = useMemo<ExerciseDemo>(
     () => demo ?? { keyframes: [pose ?? (view === 'side' ? ground(STAND, 'side') : FRONT_STAND)], durationsMs: [1], view: view ?? 'front', key: 0 },

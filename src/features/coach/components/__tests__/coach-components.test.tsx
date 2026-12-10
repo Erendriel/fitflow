@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
 import { MOODS } from '@/features/retention';
+
+import { coachLabel } from '../../coaches';
 
 import { CoachAvatar } from '../coach-avatar';
 import { CoachFigure } from '../coach-figure';
@@ -21,8 +23,23 @@ describe('CoachAvatar', () => {
         <CoachAvatar coach="sis" mood={mood} size={64} physique="skeleton" outfit="superhero" band="band-gold" />
       </>,
     );
-    expect(screen.getByRole('image', { name: `Gymbro looks ${mood}` })).toBeTruthy();
-    expect(screen.getByRole('image', { name: `Gymsis looks ${mood}` })).toBeTruthy();
+    expect(screen.getByRole('image', { name: coachLabel('bro', mood) })).toBeTruthy();
+    expect(screen.getByRole('image', { name: coachLabel('sis', mood) })).toBeTruthy();
+  });
+
+  it('shows the grave when gone, and the coach again after the shake', async () => {
+    jest.useFakeTimers();
+    try {
+      const view = await render(<CoachAvatar coach="sis" mood="gone" band="band-coral" size={96} />);
+      expect(screen.getByRole('image', { name: 'Gymsis is gone. Train to bring them back' })).toBeTruthy();
+      await view.rerender(<CoachAvatar coach="sis" mood="hyped" physique="buff" size={96} />);
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(screen.getByRole('image', { name: 'Gymsis looks hyped' })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
 
@@ -44,6 +61,11 @@ describe('CoachFigure', () => {
       await render(<CoachFigure coach="sis" mood="angry" physique={physique} outfit="boxer" size={120} />);
       expect(screen.getByRole('image', { name: 'Gymsis looks angry' })).toBeTruthy();
     }
+  });
+
+  it('renders the grave for the gone mood', async () => {
+    await render(<CoachFigure coach="bro" mood={'gone'} size={120} />);
+    expect(screen.getByRole('image', { name: 'Gymbro is gone. Train to bring them back' })).toBeTruthy();
   });
 });
 
