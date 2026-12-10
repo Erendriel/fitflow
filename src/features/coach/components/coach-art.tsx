@@ -34,7 +34,6 @@ export type CoachArtProps = {
   size: number;
 };
 
-const BOB_MS = 1800;
 const SHAKE_MS = 600;
 
 // Accepts outfit ids ('boxer') and the profile's shop codes ('outfit-boxer').
@@ -63,24 +62,20 @@ export function CoachArt(props: CoachArtProps) {
   return variant === 'bust' ? <CoachAvatar {...common} /> : <CoachFigure {...common} />;
 }
 
-/** Idle bob, a jitter when angry or gone, and the pop + flash on a physique change. Static with reduced motion. */
+/** Still art (a floating illustration looked odd); a jitter when angry or gone, and the pop + flash on a physique change. Static with reduced motion. */
 function RasterCoach({ source, coach, mood, physique, size }: CoachArtProps & { source: number }) {
   const reduced = useReducedMotion();
   const shaky = mood === 'angry' || mood === 'gone';
   const phase = useSharedValue(0);
   useEffect(() => {
     phase.set(0);
-    if (reduced) return;
-    phase.set(
-      withRepeat(withTiming(1, { duration: shaky ? SHAKE_MS : BOB_MS, easing: Easing.linear }), -1, false),
-    );
+    if (reduced || !shaky) return;
+    phase.set(withRepeat(withTiming(1, { duration: SHAKE_MS, easing: Easing.linear }), -1, false));
     return () => cancelAnimation(phase);
   }, [reduced, shaky, phase]);
   const idleStyle = useAnimatedStyle(() => {
     const p = phase.get() * Math.PI * 2;
-    return shaky
-      ? { transform: [{ translateX: Math.sin(p * 3) * size * 0.012 }] }
-      : { transform: [{ translateY: Math.sin(p) * size * 0.015 }] };
+    return { transform: [{ translateX: Math.sin(p * 3) * size * 0.012 }] };
   });
   const { popStyle, flashStyle } = usePop(physique ?? 'grave');
 

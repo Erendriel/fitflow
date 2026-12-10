@@ -6,7 +6,7 @@ import { Text } from '@/shared/components';
 import { colors, minTouch, radius, spacing } from '@/shared/theme';
 
 import { COACHES } from '../coaches';
-import { CoachAvatar } from './coach-avatar';
+import { CoachArt } from './coach-art';
 
 export type CoachPickerProps = {
   value: CoachId | null;
@@ -14,7 +14,7 @@ export type CoachPickerProps = {
 };
 
 const OPTIONS: CoachId[] = ['bro', 'sis'];
-const AVATAR = 96;
+const AVATAR = 120;
 
 /** Two large radio cards to choose a coach. Controlled. */
 export function CoachPicker({ value, onChange }: CoachPickerProps) {
@@ -36,7 +36,7 @@ export function CoachPicker({ value, onChange }: CoachPickerProps) {
             }}
             style={({ pressed }) => [styles.card, selected && styles.selected, pressed && styles.pressed]}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <CoachAvatar coach={coach} mood="happy" size={AVATAR} />
+              <CoachArt coach={coach} mood="happy" variant="bust" size={AVATAR} />
             </View>
             <Text variant="subheading">{name}</Text>
             <Text variant="caption" style={styles.tagline}>
