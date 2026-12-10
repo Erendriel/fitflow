@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 // Values mirror the Postgres enums (supabase/migrations/*_enums_and_catalog.sql).
-export const goals = ['lose_weight', 'build_muscle', 'improve_endurance', 'stay_active', 'general_fitness'] as const;
+export const goals = [
+  'lose_weight',
+  'build_muscle',
+  'improve_endurance',
+  'stay_active',
+  'general_fitness',
+] as const;
 export const levels = ['beginner', 'intermediate', 'advanced'] as const;
 export const locations = ['home', 'gym', 'outdoors'] as const;
 export const equipmentOptions = ['none', 'dumbbells', 'resistance_bands', 'full_gym'] as const;
@@ -23,7 +29,12 @@ export const labels = {
   },
   level: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
   location: { home: 'Home', gym: 'Gym', outdoors: 'Outdoors' },
-  equipment: { none: 'No equipment', dumbbells: 'Dumbbells', resistance_bands: 'Resistance bands', full_gym: 'Full gym' },
+  equipment: {
+    none: 'No equipment',
+    dumbbells: 'Dumbbells',
+    resistance_bands: 'Resistance bands',
+    full_gym: 'Full gym',
+  },
 } as const satisfies {
   goal: Record<Goal, string>;
   level: Record<Level, string>;
@@ -59,6 +70,8 @@ export const preferencesSchema = z.object({
   sessionMinutes: z.number().int().min(10).max(120), // DB check: 10..120
   location: locationSchema,
   equipment: z.array(equipmentSchema).min(1, 'Pick at least one option.'),
+  /** Planned ISO weekdays (1 = Mon). Absent = an even spread of daysPerWeek. */
+  trainingDays: z.array(z.number().int().min(1).max(7)).nullish(),
 });
 
 export const onboardingSchema = profileStepSchema.extend(preferencesSchema.shape);
@@ -66,10 +79,19 @@ export const onboardingSchema = profileStepSchema.extend(preferencesSchema.shape
 export type ProfileValues = z.output<typeof profileStepSchema>;
 export type Preferences = z.infer<typeof preferencesSchema>;
 export type OnboardingValues = z.output<typeof onboardingSchema>;
-export type PreferenceField = keyof Preferences;
+// trainingDays has its own picker, not a generic onboarding step.
+export type PreferenceField = Exclude<keyof Preferences, 'trainingDays'>;
 
 /** Onboarding order. Every step after the first edits one preference field. */
-export const steps = ['profile', 'goal', 'level', 'daysPerWeek', 'sessionMinutes', 'location', 'equipment'] as const;
+export const steps = [
+  'profile',
+  'goal',
+  'level',
+  'daysPerWeek',
+  'sessionMinutes',
+  'location',
+  'equipment',
+] as const;
 export type Step = (typeof steps)[number];
 
 const stepSchemas: Record<Step, z.ZodType> = {

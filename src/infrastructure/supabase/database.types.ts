@@ -245,14 +245,14 @@ isOneToOne: false
                   ]
                 },"user_preferences": {
                   Row: {
-                    "created_at": string,"days_per_week": number,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"onboarded_at": string,"session_minutes": number,"updated_at": string,"user_id": string
+                    "created_at": string,"days_per_week": number,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"onboarded_at": string,"session_minutes": number,"training_days": (number)[] | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"days_per_week": number,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"onboarded_at"?: string,"session_minutes": number,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"days_per_week": number,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"onboarded_at"?: string,"session_minutes": number,"training_days"?: (number)[] | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"days_per_week"?: number,"equipment"?: (Database["public"]['Enums']["equipment"])[],"goal"?: Database["public"]['Enums']["fitness_goal"],"level"?: Database["public"]['Enums']["experience_level"],"location"?: Database["public"]['Enums']["training_location"],"onboarded_at"?: string,"session_minutes"?: number,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"days_per_week"?: number,"equipment"?: (Database["public"]['Enums']["equipment"])[],"goal"?: Database["public"]['Enums']["fitness_goal"],"level"?: Database["public"]['Enums']["experience_level"],"location"?: Database["public"]['Enums']["training_location"],"onboarded_at"?: string,"session_minutes"?: number,"training_days"?: (number)[] | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -392,6 +392,9 @@ isOneToOne: false
 { Args: { "p_week_start": string }; Returns: {
               "balance": number,"coins_awarded": number,"comeback_week": string,"shields_held": number,"streak": number,"week_hit": boolean
             }[]
+                           },
+"has_distinct_items":
+{ Args: { "p": (number)[] }; Returns: boolean
                            },
 "is_valid_timezone":
 { Args: { "p_tz": string }; Returns: boolean
