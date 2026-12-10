@@ -12,12 +12,14 @@ import { useEffect, useState } from 'react';
 
 import { useAuthGate } from '@/features/auth/hooks/use-auth-gate';
 import { SessionProvider } from '@/features/auth/session-provider';
+import { configureNotifications } from '@/features/notifications/scheduler';
 import { migrate } from '@/infrastructure/db/schema';
 import { ErrorState } from '@/shared/components';
 import { Screen } from '@/shared/layouts';
 import { navigationTheme } from '@/shared/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
+configureNotifications();
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5 * 60_000, retry: 1 } },

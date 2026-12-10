@@ -1,5 +1,7 @@
 export { ReminderSettings } from './reminder-settings';
 export {
+  cancelCoachReminders,
+  configureNotifications,
   DEFAULT_REMINDER_SETTINGS,
   reminderPermission,
   requestReminderPermission,

@@ -6,10 +6,20 @@ import { useSession } from '@/features/auth/session-provider';
 import { CoachArt, COACHES } from '@/features/coach';
 import { formatTrainingDays } from '@/features/onboarding/components/weekday-picker';
 import { labels, type Preferences } from '@/features/onboarding/schemas';
+import { ReminderSettings } from '@/features/notifications';
 import { bandFromCode, LevelBar, outfitFromCode } from '@/features/rewards';
 import { defaultTrainingDays } from '@/features/retention';
 import { useCoachChoice, useWallet } from '@/features/retention/hooks/use-economy';
-import { Button, Card, EmptyState, ErrorState, Icon, SectionHeader, Skeleton, Text } from '@/shared/components';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Icon,
+  SectionHeader,
+  Skeleton,
+  Text,
+} from '@/shared/components';
 import { Screen } from '@/shared/layouts';
 import { colors, radius, spacing } from '@/shared/theme';
 
@@ -51,23 +61,37 @@ export function ProfileOverview() {
         />
       ) : (
         <>
-          <Card accessible accessibilityLabel={`${profile.data.name ?? 'No name'}, ${email ?? ''}`} style={styles.identity}>
+          <Card
+            accessible
+            accessibilityLabel={`${profile.data.name ?? 'No name'}, ${email ?? ''}`}
+            style={styles.identity}>
             <Text variant="heading">{profile.data.name ?? 'No name yet'}</Text>
             {email && <Text variant="caption">{email}</Text>}
             {profile.data.age != null && <Text variant="caption">{profile.data.age} years old</Text>}
           </Card>
           <RewardsSection />
-          {/* TODO(lead): <ReminderSettings /> */}
+          <ReminderSettings />
           <SectionHeader title="Training preferences" />
           {prefs.data ? (
             <PreferenceSummary prefs={prefs.data} />
           ) : (
             <EmptyState title="No preferences yet" message="Add them to get a plan that fits." />
           )}
-          <Button title="Edit profile" variant="secondary" icon={{ ios: 'pencil', android: 'edit' }} onPress={() => router.push('/profile/edit')} />
+          <Button
+            title="Edit profile"
+            variant="secondary"
+            icon={{ ios: 'pencil', android: 'edit' }}
+            onPress={() => router.push('/profile/edit')}
+          />
         </>
       )}
-      <Button title="Sign out" variant="destructive" loading={signOut.isPending} onPress={confirmSignOut} style={styles.signOut} />
+      <Button
+        title="Sign out"
+        variant="destructive"
+        loading={signOut.isPending}
+        onPress={confirmSignOut}
+        style={styles.signOut}
+      />
     </Screen>
   );
 }
@@ -110,7 +134,9 @@ function RewardsSection() {
         <View style={styles.navRow}>
           <View style={styles.navCopy}>
             <Text variant="subheading">Shop</Text>
-            <Text variant="caption">{wallet ? `${wallet.coins} coins to spend` : 'Shields, outfits and programs'}</Text>
+            <Text variant="caption">
+              {wallet ? `${wallet.coins} coins to spend` : 'Shields, outfits and programs'}
+            </Text>
           </View>
           <Icon name={CHEVRON} size={16} color="textMuted" />
         </View>
@@ -134,7 +160,11 @@ function PreferenceSummary({ prefs }: { prefs: Preferences }) {
   return (
     <Card style={styles.summary}>
       {rows.map(([label, value], i) => (
-        <View key={label} accessible accessibilityLabel={`${label}: ${value}`} style={[styles.row, i > 0 && styles.divider]}>
+        <View
+          key={label}
+          accessible
+          accessibilityLabel={`${label}: ${value}`}
+          style={[styles.row, i > 0 && styles.divider]}>
           <Text color="textMuted">{label}</Text>
           <Text variant="label" style={styles.value}>
             {value}
@@ -153,7 +183,12 @@ const styles = StyleSheet.create({
   navCopy: { flex: 1, gap: spacing.xs / 2 },
   shop: { gap: spacing.lg },
   summary: { paddingVertical: spacing.xs },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.lg, paddingVertical: spacing.md },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.lg,
+    paddingVertical: spacing.md,
+  },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   value: { flexShrink: 1, textAlign: 'right' },
   signOut: { marginTop: 'auto' },

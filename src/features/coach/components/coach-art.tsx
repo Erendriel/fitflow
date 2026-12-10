@@ -37,7 +37,11 @@ export type CoachArtProps = {
 const BOB_MS = 1800;
 const SHAKE_MS = 600;
 
-const asOutfit = (o?: string | null) => (o && o in OUTFITS ? (o as OutfitId) : undefined);
+// Accepts outfit ids ('boxer') and the profile's shop codes ('outfit-boxer').
+const asOutfit = (o?: string | null) => {
+  const id = o?.replace(/^outfit-/, '');
+  return id && id in OUTFITS ? (id as OutfitId) : undefined;
+};
 const asBand = (b?: string | null) => (b && b in coachColors.bands ? (b as BandId) : null);
 
 /** The coach as a raster illustration when one is registered (see art/registry.ts), else the procedural rig. */
@@ -45,7 +49,14 @@ export function CoachArt(props: CoachArtProps) {
   const { coach, mood, physique, outfit, band, variant, size } = props;
   const source = artFor({ coach, mood, physique, outfit, variant });
   if (source) return <RasterCoach source={source} {...props} />;
-  const common = { coach, mood, physique: physique ?? undefined, outfit: asOutfit(outfit), band: asBand(band), size };
+  const common = {
+    coach,
+    mood,
+    physique: physique ?? undefined,
+    outfit: asOutfit(outfit),
+    band: asBand(band),
+    size,
+  };
   return variant === 'bust' ? <CoachAvatar {...common} /> : <CoachFigure {...common} />;
 }
 
@@ -57,7 +68,9 @@ function RasterCoach({ source, coach, mood, physique, size }: CoachArtProps & { 
   useEffect(() => {
     phase.set(0);
     if (reduced) return;
-    phase.set(withRepeat(withTiming(1, { duration: shaky ? SHAKE_MS : BOB_MS, easing: Easing.linear }), -1, false));
+    phase.set(
+      withRepeat(withTiming(1, { duration: shaky ? SHAKE_MS : BOB_MS, easing: Easing.linear }), -1, false),
+    );
     return () => cancelAnimation(phase);
   }, [reduced, shaky, phase]);
   const idleStyle = useAnimatedStyle(() => {

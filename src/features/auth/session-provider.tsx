@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
+import { cancelCoachReminders } from '@/features/notifications/scheduler';
 import { supabase } from '@/infrastructure/supabase/client';
 
 type SessionState = { session: Session | null; isLoading: boolean };
@@ -17,7 +18,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setState({ session, isLoading: false });
       // Never show one user's cached data to the next one.
-      if (event === 'SIGNED_OUT') queryClient.clear();
+      if (event === 'SIGNED_OUT') {
+        queryClient.clear();
+        // Scheduled reminders carry this user's coach and plan; never show them to the next account.
+        cancelCoachReminders().catch((e: unknown) => console.warn('cancel reminders failed', e));
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [queryClient]);
