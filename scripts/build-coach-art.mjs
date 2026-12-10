@@ -62,18 +62,51 @@ for (const file of [...sources.keys()].sort()) {
     .push({ out: `${key}${version ? `-${version}` : ''}.webp`, data, w: info.width, h: info.height });
 }
 
-// Bottom-centred in the canvas, so feet (or hands and feet) share one floor line.
-const standOnFloor = async ({ data, out }, w, h) =>
-  webp(
-    sharp({ create: { width: SIZE, height: SIZE, channels: 4, background: CLEAR } }).composite([
+// Bottom-centred in the canvas (optionally nudged sideways), so feet, or hands and feet, share one floor line.
+const onFloor = async ({ data }, w, h, dx = 0) =>
+  sharp({ create: { width: SIZE, height: SIZE, channels: 4, background: CLEAR } })
+    .composite([
       {
         input: await sharp(data).resize(w, h).toBuffer(),
-        left: Math.round((SIZE - w) / 2),
+        left: Math.min(SIZE - w, Math.max(0, Math.round((SIZE - w) / 2) + dx)),
         top: SIZE - PAD - h,
       },
-    ]),
-    out,
-  );
+    ])
+    .png()
+    .toBuffer();
+const standOnFloor = async (p, w, h, dx) => webp(sharp(await onFloor(p, w, h, dx)), p.out);
+
+// Holds (the pose barely changes) are drawn by hand frame by frame, so size and position drift a little between
+// frames. Each later frame gets the scale and sideways shift whose silhouette best overlaps the first frame's
+// (floor line fixed), searched on 128 px masks.
+const HOLD_DEMOS = new Set(['plank']);
+const M = 128;
+const K = SIZE / M;
+const silhouette = async (png) => {
+  const d = await sharp(png).resize(M, M).ensureAlpha().raw().toBuffer();
+  return Uint8Array.from({ length: M * M }, (_, i) => (d[i * 4 + 3] > 60 ? 1 : 0));
+};
+function bestFit(ref, mask) {
+  const cx = M / 2;
+  const floor = (SIZE - PAD) / K;
+  let best = { iou: -1, scale: 1, dx: 0 };
+  for (let scale = 0.9; scale <= 1.1001; scale += 0.01)
+    for (let dx = -12; dx <= 12; dx++) {
+      let inter = 0;
+      let union = 0;
+      for (let y = 0; y < M; y++)
+        for (let x = 0; x < M; x++) {
+          const sx = Math.round((x - dx - cx) / scale + cx);
+          const sy = Math.round((y - floor) / scale + floor);
+          const b = sx >= 0 && sx < M && sy >= 0 && sy < M ? mask[sy * M + sx] : 0;
+          const a = ref[y * M + x];
+          inter += a & b;
+          union += a | b;
+        }
+      if (union && inter / union > best.iou) best = { iou: inter / union, scale, dx };
+    }
+  return best;
+}
 
 // Pass 2: frame and write.
 for (const [key, pics] of groups) {
@@ -90,7 +123,24 @@ for (const [key, pics] of groups) {
     // Frames come from different canvases, so trim-and-fit each would change the character's size mid-move.
     // All frames get the same body width instead (it barely changes in a rep), as large as the tallest frame allows.
     const width = Math.min(BOX, ...pics.map((p) => (BOX * p.w) / p.h));
-    for (const p of pics) await standOnFloor(p, Math.round(width), Math.round((p.h * width) / p.w));
+    const size = (p, scale = 1) => {
+      const w = Math.min(SIZE, Math.round(width * scale));
+      return [w, Math.round((p.h * w) / p.w)];
+    };
+    const ref = HOLD_DEMOS.has(key.slice('xxx-demo-'.length))
+      ? await silhouette(await onFloor(pics[0], ...size(pics[0])))
+      : null;
+    for (const [i, p] of pics.entries()) {
+      if (!ref || i === 0) {
+        await standOnFloor(p, ...size(p));
+        continue;
+      }
+      const fit = bestFit(ref, await silhouette(await onFloor(p, ...size(p))));
+      await standOnFloor(p, ...size(p, fit.scale), Math.round(fit.dx * K));
+      console.log(
+        `${p.out}: aligned to frame 1 (scale ${fit.scale.toFixed(2)}, shift ${Math.round(fit.dx * K)} px, overlap ${fit.iou.toFixed(2)})`,
+      );
+    }
   } else {
     for (const p of pics) {
       const scale = Math.min(BOX / p.w, BOX / p.h);
