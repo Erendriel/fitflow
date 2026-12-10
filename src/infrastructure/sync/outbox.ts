@@ -1,4 +1,5 @@
 export type OutboxChange = {
+  userId: string;
   entity: string;
   entityId: string;
   op: 'upsert' | 'delete';
@@ -14,6 +15,7 @@ export type OutboxDb = {
 
 type OutboxRow = {
   id: number;
+  user_id: string;
   entity: string;
   entity_id: string;
   op: 'upsert' | 'delete';
@@ -24,7 +26,8 @@ type OutboxRow = {
 /** Call inside the same transaction as the local write, so the change can't be lost. */
 export function enqueue(db: OutboxDb, change: Omit<OutboxChange, 'createdAt'>) {
   return db.runAsync(
-    'INSERT INTO outbox (entity, entity_id, op, payload, created_at) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO outbox (user_id, entity, entity_id, op, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    change.userId,
     change.entity,
     change.entityId,
     change.op,
@@ -38,12 +41,14 @@ export function enqueue(db: OutboxDb, change: Omit<OutboxChange, 'createdAt'>) {
  * always sees changes in the order they were made. Returns how many were sent.
  * `push` must be idempotent (upsert on entityId), so a retry after a lost response is safe.
  */
-export async function flushOutbox(db: OutboxDb, push: (c: OutboxChange) => Promise<void>) {
-  const rows = await db.getAllAsync<OutboxRow>('SELECT * FROM outbox ORDER BY id');
+export async function flushOutbox(db: OutboxDb, userId: string, push: (c: OutboxChange) => Promise<void>) {
+  // Only the signed-in user's changes: another account's queue waits for that account.
+  const rows = await db.getAllAsync<OutboxRow>('SELECT * FROM outbox WHERE user_id = ? ORDER BY id', userId);
   let sent = 0;
   for (const row of rows) {
     try {
       await push({
+        userId: row.user_id,
         entity: row.entity,
         entityId: row.entity_id,
         op: row.op,
