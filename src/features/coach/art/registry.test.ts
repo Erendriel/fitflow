@@ -20,9 +20,10 @@ describe('artFor', () => {
     ['buff wears the outfit', { physique: 'buff', outfit: 'boxer' }, 3],
     ['null outfit is the starter kit', { physique: 'fit', outfit: null }, 6],
     ['buff without outfit art uses physique-buff', { physique: 'buff', outfit: 'yoga' }, 4],
-    ['fit without outfit or physique art falls back', { physique: 'fit', outfit: 'yoga' }, null],
+    ['fit without outfit or physique art uses the mood bust', { physique: 'fit', outfit: 'yoga' }, 2],
+    ['no body or mood art falls back to the rig', { physique: 'fit', outfit: 'yoga', mood: 'angry' }, null],
     ['lean ignores the outfit', { physique: 'lean', outfit: 'boxer' }, 5],
-    ['missing physique art falls back', { physique: 'skeleton' }, null],
+    ['missing physique art uses the mood bust', { physique: 'skeleton' }, 2],
     ['the other coach has no art', { coach: 'sis', physique: 'buff', outfit: 'boxer' }, null],
   ])('%s', (_name, query, expected) => {
     expect(artFor(q(query), art)).toBe(expected);

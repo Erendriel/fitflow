@@ -51,6 +51,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
+    "sharp": "^0.34.5",
     "supabase": "^3.5.0",
     "typescript": "~6.0.3"
   },
@@ -63,7 +64,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:integration": "jest -c jest.integration.config.js"
+    "test:integration": "jest -c jest.integration.config.js",
+    "coach-art": "node scripts/build-coach-art.mjs"
   },
   "private": true,
   "jest": {

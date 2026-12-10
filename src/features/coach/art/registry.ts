@@ -1,8 +1,7 @@
 /**
- * Raster coach art (PNG) registry. Empty until the illustrations land in `assets/coach/`; until then
- * <CoachArt> draws the procedural rig. Adding a picture is one line in COACH_ART, e.g.
- *
- *   'bro-mood-happy': require('../../../../assets/coach/bro-mood-happy.png'),
+ * Raster coach art registry. Drop PNGs named like the keys below in docs/coach/art/ and run
+ * `npm run coach-art`: it optimises them into assets/coach/ and regenerates ./generated.ts.
+ * Missing pictures fall back to the procedural rig.
  *
  * Keys (coach = bro | sis):
  *   `${coach}-mood-${mood}`         bust: head and shoulders per mood (hyped … angry)
@@ -18,8 +17,11 @@
  *   bust                          → mood
  *   full, physique fit or buff    → outfit (null outfit = starter), else physique
  *   full, other physiques         → physique (outfits only exist for the fit/buff body)
+ *   full, none of the above       → the mood bust
  */
 import type { CoachId } from '@/features/retention';
+
+import { GENERATED_ART } from './generated';
 
 import type { CoachMood } from '../coaches';
 import type { Physique } from '../services/physique';
@@ -27,7 +29,7 @@ import type { Physique } from '../services/physique';
 /** Values are `require()`d asset ids (numbers); an array holds alternative versions of the same picture. */
 export type ArtRegistry = Readonly<Partial<Record<string, number | readonly number[]>>>;
 
-export const COACH_ART: ArtRegistry = {};
+export const COACH_ART: ArtRegistry = GENERATED_ART;
 
 export type ArtQuery = {
   coach: CoachId;
@@ -53,5 +55,6 @@ export function artFor(
   const body = physique ?? 'fit';
   const dressed =
     body === 'fit' || body === 'buff' ? get(`${coach}-outfit-${outfit ?? 'starter'}`) : undefined;
-  return dressed ?? get(`${coach}-physique-${body}`) ?? null;
+  // Until full-body art exists, the mood portrait stands in (better than the procedural fallback).
+  return dressed ?? get(`${coach}-physique-${body}`) ?? get(`${coach}-mood-${mood}`) ?? null;
 }
