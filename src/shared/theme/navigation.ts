@@ -22,5 +22,7 @@ export const stackScreenOptions = {
   headerTitleStyle: { fontFamily: fonts.display, color: colors.text },
   headerLargeTitleStyle: { fontFamily: fonts.display, color: colors.text },
   headerShadowVisible: false,
+  // Chevron only: the previous screen can be a route group ("(tabs)"), never a user-facing title.
+  headerBackButtonDisplayMode: 'minimal',
   contentStyle: { backgroundColor: colors.bg },
 } as const;
