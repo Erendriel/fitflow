@@ -84,14 +84,24 @@ Roles in Supabase: `user`, `coach`, `admin` (custom JWT claim + RLS).
 ## 9. Decisions (2026-12-10)
 
 1. Admin panel: **Laravel + React (Inertia)** against the same Supabase Postgres (adds the PHP project to the portfolio). Designed in phase B.
-2. Mascot: original character drawn in SVG and animated with Reanimated; art can be swapped later.
+2. Mascot: two original coaches, Gymbro and Gymsis, drawn in SVG on a shared rig and animated with Reanimated; they also demonstrate exercises until videos exist.
 3. Order: **D (retention) first**, then A/B/C, E, F, G.
 4. Apple Developer account: available, so widgets, Live Activity and remote push stay in scope (phase G, dev build).
 
 ## 10. Phase D spec: retention core
 
-### Mascot "Flo"
-An original round, lime character with a sweatband (not a bird). Mood is a pure function of training data, recomputed on render (offline-safe):
+### Coaches: Gymbro and Gymsis
+Two original selectable coach characters (more later), chosen in onboarding and changeable in Profile:
+- **Gymbro** (`bro`): hype, loud, gym slang, big-brother energy.
+- **Gymsis** (`sis`): sharp, witty, competitive, supportive.
+
+Both share one SVG skeletal rig (head, torso, upper/lower arms and legs) with different styling, so the same pose data animates either character. They have two jobs:
+1. **Companion:** mood face, idle animation and voice lines (per character) on Home, notifications and the summary.
+2. **Exercise demos:** each exercise gets 2-4 keyframe poses (joint angles) that Reanimated interpolates in a loop, shown in the exercise detail and the player until real videos exist.
+
+Why not internet animations: free-exercise-db images have unknown provenance (maintainer: "usage at your own risk", issues #2 and #12), free Lottie gym characters would not match our coaches, and realistic 3D packs (e.g. MoveKit) are paid per clip. Our rig is original, license-free, tiny, and consistent with the characters.
+
+Mood is a pure function of training data, recomputed on render (offline-safe):
 
 | Mood | Rule (first match wins) |
 |---|---|
@@ -123,16 +133,16 @@ New users (no workouts yet) are `happy` for 3 days, then follow the rules. Each 
 - `shop_items` (kind: `streak_shield`, `program_unlock`, `cosmetic`), price in coins, active flag.
 - `workout_plans.coin_price` (null = free). Locked programs are visible with their price; `assign_plan` refuses a locked plan.
 - `purchase_item(item_id)` RPC: locks the user's ledger, checks balance, writes the debit and the unlock/shield row in one transaction; idempotent per request id.
-- Cosmetics in v2: 3-4 sweatband colors for Flo.
+- Cosmetics in v2: 3-4 sweatband colors for the coach.
 
 ### Notifications (local, `expo-notifications`)
 - Permission asked after the first completed workout, not at install.
-- One reminder per day at most, at a user-chosen time (default 18:00), only when the mood would be `bored` or worse or the weekly target is at risk; voiced by Flo with the matching mood line.
+- One reminder per day at most, at a user-chosen time (default 18:00), only when the mood would be `bored` or worse or the weekly target is at risk; voiced by the user's coach with the matching mood line.
 - Quiet hours 21:00-08:00, never on the day a workout is done, toggle and time picker in Profile.
 - Rescheduled after every workout save and app open (no server needed).
 
 ### Screens
-- Home: Flo card (mood, line, weekly progress dots, streak, shield count) at the top; Comeback Quest banner when open.
+- Home: coach card (mood, line, weekly progress dots, streak, shield count) at the top; Comeback Quest banner when open.
 - Rewards tab or Profile section: level/XP bar, coin balance, shop, ledger history.
 - Workout summary: coins and XP earned, level-up moment.
 - Workouts: locked programs with coin price and an unlock flow.
