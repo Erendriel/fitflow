@@ -1,13 +1,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(73);
+select plan(80);
 
--- Users: 1 awards/RLS, 2 claims, 3-7 and 9-11 streak cases, 8 shop. All have a weekly target of 2 (preferences, no plan).
+-- Users: 1 awards/RLS, 2 claims, 3-7 and 9-11 streak cases, 8 shop, 12-13 local timezone. All have a weekly target of 2 (preferences, no plan).
 insert into auth.users (id, email)
-select ('00000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'u' || i || '@test.local' from generate_series(1, 11) i;
+select ('00000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'u' || i || '@test.local' from generate_series(1, 13) i;
 insert into public.user_preferences (user_id, goal, level, days_per_week, session_minutes, location, equipment)
 select ('00000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'general_fitness', 'beginner', 2, 30, 'home', array['none']::public.equipment[]
-from generate_series(1, 11) i;
+from generate_series(1, 13) i;
 
 -- n completed 10-minute sessions for user u in the week `weeks_ago` before the current one, all on its Monday
 -- right after midnight UTC (never in the future, whatever day the tests run).
@@ -183,6 +183,35 @@ select is((select row(streak, comeback_week)::text from public.weekly_streak()),
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000011","role":"authenticated"}', true);
 select is((select row(streak, shields_held)::text from public.weekly_streak()), '(3,0)', 'consumed event on a hit week still spends a shield; same-week shield protects the miss');
 select is((select week_start from public.streak_shield_events where kind = 'consumed' and week_start <> pg_temp.wk(2)), pg_temp.wk(3), 'the week-3 miss consumed the shield bought that week');
+
+-- ---------------------------------------------------------------- timezone (users 12, 13: America/Mexico_City, UTC-6)
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000012","role":"authenticated"}', true);
+select is((select timezone from public.profiles), 'UTC', 'timezone defaults to UTC');
+select throws_ok($$update public.profiles set timezone = 'UTC+6'$$, '23514', null, 'POSIX offsets are rejected');
+select throws_ok($$update public.profiles set timezone = 'Mars/Olympus'$$, '23514', null, 'unknown zones are rejected');
+update public.profiles set timezone = 'America/Mexico_City';
+select is((select timezone from public.profiles), 'America/Mexico_City', 'owner sets an IANA timezone');
+reset role;
+update public.profiles set timezone = 'America/Mexico_City' where id = '00000000-0000-4000-8000-000000000013';
+-- user 12: Saturday 10:00 and Sunday 23:00 local of last week (Sunday 23:00 local = Monday 05:00 UTC, this week).
+insert into public.workout_sessions (user_id, status, started_at, ended_at, active_seconds)
+select '00000000-0000-4000-8000-000000000012', 'completed', t, t + interval '20 minutes', 900
+from (values ((pg_temp.wk(1) + 5)::timestamp + interval '10 hours'), ((pg_temp.wk(1) + 6)::timestamp + interval '23 hours')) v(l),
+  lateral (select l at time zone 'America/Mexico_City' as t) x;
+-- user 13: three workouts on the morning of 2026-11-03 local, one at 20:00 local (02:00 UTC on 11-04), one the next local morning.
+insert into public.workout_sessions (id, user_id, status, started_at, ended_at, active_seconds) values
+  ('13000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000013', 'completed', '2026-11-03 08:00-06', '2026-11-03 08:20-06', 900),
+  ('13000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000013', 'completed', '2026-11-03 09:00-06', '2026-11-03 09:20-06', 900),
+  ('13000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000013', 'completed', '2026-11-03 10:00-06', '2026-11-03 10:20-06', 900),
+  ('13000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000013', 'completed', '2026-11-03 20:00-06', '2026-11-03 20:20-06', 900),
+  ('13000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000013', 'completed', '2026-11-04 08:00-06', '2026-11-04 08:20-06', 900);
+select is((select count(*)::int from public.coin_ledger where ref = '13000000-0000-4000-8000-000000000004'), 0, 'daily cap uses the local day (20:00 local is still 11-03)');
+select is((select count(*)::int from public.coin_ledger where ref = '13000000-0000-4000-8000-000000000005'), 1, 'next local morning earns again');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000012","role":"authenticated"}', true);
+select is((select row(week_hit, coins_awarded)::text from public.claim_week_rewards(pg_temp.wk(1))), '(t,30)', 'Sunday 23:00 local counts in that local week');
+reset role;
 
 -- ---------------------------------------------------------------- shop (user 8)
 reset role;

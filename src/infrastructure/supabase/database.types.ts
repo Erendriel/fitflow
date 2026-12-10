@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age": number | null,"created_at": string,"id": string,"name": string | null,"updated_at": string
+                    "age": number | null,"created_at": string,"id": string,"name": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age"?: number | null,"created_at"?: string,"id": string,"name"?: string | null,"updated_at"?: string
+                    "age"?: number | null,"created_at"?: string,"id": string,"name"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "age"?: number | null,"created_at"?: string,"id"?: string,"name"?: string | null,"updated_at"?: string
+                    "age"?: number | null,"created_at"?: string,"id"?: string,"name"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -343,7 +343,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "_lock_user":
+            "_local_midnight":
+{ Args: { "p_day": string,"p_uid": string }; Returns: string
+                           },
+"_local_today":
+{ Args: { "p_uid": string }; Returns: string
+                           },
+"_local_week":
+{ Args: { "p_ts"?: string,"p_uid": string }; Returns: string
+                           },
+"_lock_user":
 { Args: { "p_uid": string }; Returns: undefined
                            },
 "_shields_held":
@@ -353,6 +362,9 @@ isOneToOne: false
 { Args: { "p_uid": string }; Returns: {
               "comeback_for": string,"outcome": string,"streak": number,"week_start": string,"workouts": number
             }[]
+                           },
+"_user_tz":
+{ Args: { "p_uid": string }; Returns: string
                            },
 "_week_workouts":
 { Args: { "p_uid": string,"p_week": string }; Returns: number
@@ -380,6 +392,9 @@ isOneToOne: false
 { Args: { "p_week_start": string }; Returns: {
               "balance": number,"coins_awarded": number,"comeback_week": string,"shields_held": number,"streak": number,"week_hit": boolean
             }[]
+                           },
+"is_valid_timezone":
+{ Args: { "p_tz": string }; Returns: boolean
                            },
 "level_for_xp":
 { Args: { "p_xp": number }; Returns: number
