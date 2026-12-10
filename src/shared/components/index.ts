@@ -3,6 +3,7 @@ export { Button, type ButtonProps } from './button';
 export { Card, type CardProps } from './card';
 export { Chip, type ChipProps } from './chip';
 export { EmptyState, type EmptyStateProps } from './empty-state';
+export { FormTextField, type FormTextFieldProps } from './form-text-field';
 export { ErrorState, type ErrorStateProps } from './error-state';
 export { Icon, type IconName, type IconProps } from './icon';
 export { IconButton, type IconButtonProps } from './icon-button';

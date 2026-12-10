@@ -45,3 +45,4 @@ example
 
 # local tool caches
 .impeccable/
+.supabase.env

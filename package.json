@@ -48,6 +48,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
+    "supabase": "^3.5.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -58,12 +59,17 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "test:integration": "jest -c jest.integration.config.js"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
-    "resolver": "react-native-reanimated/jest/resolver"
+    "resolver": "react-native-reanimated/jest/resolver",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.integration\\.test\\.ts$"
+    ]
   },
   "engines": {
     "node": ">=22.13"
