@@ -1,60 +1,102 @@
 /**
- * Coach mood (docs/product/v2-plan.md §10). Character-agnostic; first match wins:
- *   hyped   a workout completed today
- *   proud   a milestone / weekly target reached 0–2 days ago (`recentMilestoneDay`)
- *   happy   gap <= E                                   (gap = days since last workout, E = ceil(7 / daysPerWeek))
- *   chill   gap <= E + 1 and the weekly target is reachable
- *   bored   gap <= 2E
- *   grumpy  gap <= 3E, or the weekly target needs every remaining day
- *   angry   otherwise (includes "the target can no longer be reached")
- * Week math: remaining = days left in the ISO week including today; need = target − count.
- * reachable: remaining >= need; needs every day: remaining == need > 0; unreachable: remaining < need.
- * New users (no workout yet) are happy for 3 days (firstSeen + 0..2), then firstSeenDay acts as the last workout.
+ * Coach mood v2 (hour-based, like Duolingo). Character-agnostic; evaluated top to bottom:
+ *   1. Worked out today                         → hyped   (buff if a comeback was repaired recently or streak >= 4, else fit)
+ *   2. missedTrainingDays >= 2                  → gone    (tombstone; no physique)
+ *   3. missedTrainingDays == 1                  → angry   / skeleton, all day until they train
+ *   4. Today is a training day (nothing missed), by local hour:
+ *        < 12 happy/fit · 12–16 chill/fit · 16–19 bored/lean · 19–21 grumpy/skinny · >= 21 angry/skeleton
+ *   5. Rest day (nothing missed)                → proud/fit if they trained yesterday, else chill/fit
+ * missedTrainingDays = planned training days strictly before today and strictly after the last workout
+ * (never on or before firstSeenDay). New users with no workout get a 1-day grace: counting starts after
+ * firstSeenDay + 1. Today is never "missed": it decays by hour instead.
+ * The physique here is authoritative; coach's `physiqueFor` is a mood-only fallback.
  */
-import { daysBetween, isoWeekday, type DayKey } from '@/core/dates';
+import { addDays, daysBetween, toLocalDay, type DayKey } from '@/core/dates';
+import type { Physique } from '@/features/coach/services/physique';
 
-export type Mood = 'hyped' | 'proud' | 'happy' | 'chill' | 'bored' | 'grumpy' | 'angry';
+import { isTrainingDay } from './training-days';
+
+export type Mood = 'hyped' | 'proud' | 'happy' | 'chill' | 'bored' | 'grumpy' | 'angry' | 'gone';
 export type CoachId = 'bro' | 'sis';
 
 /** Best to worst, so index comparisons rank moods. */
-export const MOODS: readonly Mood[] = ['hyped', 'proud', 'happy', 'chill', 'bored', 'grumpy', 'angry'];
+export const MOODS: readonly Mood[] = ['hyped', 'proud', 'happy', 'chill', 'bored', 'grumpy', 'angry', 'gone'];
 
 export type MoodInput = {
+  /** Current local time. */
+  now: Date;
   lastWorkoutDay: DayKey | null;
   firstSeenDay: DayKey;
-  today: DayKey;
-  daysPerWeek: number;
-  weekCount: number;
-  weekTarget: number;
-  recentMilestoneDay: DayKey | null;
+  /** ISO weekdays, 1 = Monday … 7 = Sunday. */
+  trainingDays: readonly number[];
+  comebackRepairedRecently: boolean;
+  /** Current weekly streak. */
+  streak: number;
 };
 
-export const expectedGap = (daysPerWeek: number) => Math.ceil(7 / Math.min(7, Math.max(1, daysPerWeek)));
+/** `physique` is null for `gone` (the coach is a tombstone). */
+export type MoodResult = { mood: Mood; physique: Physique | null; missedTrainingDays: number };
 
-/** Weekly-target outlook for `today` given this week's count. */
-export function targetOutlook(today: DayKey, weekCount: number, weekTarget: number) {
-  const remaining = 7 - isoWeekday(today);
-  const need = Math.max(0, weekTarget - weekCount);
-  return { reachable: remaining >= need, needsEveryDay: need > 0 && remaining === need };
+/** Local hours where a training day's mood steps down. */
+const DECAY: readonly [fromHour: number, mood: Mood, physique: Physique][] = [
+  [0, 'happy', 'fit'],
+  [12, 'chill', 'fit'],
+  [16, 'bored', 'lean'],
+  [19, 'grumpy', 'skinny'],
+  [21, 'angry', 'skeleton'],
+];
+
+export function countMissedTrainingDays(
+  { lastWorkoutDay, firstSeenDay, trainingDays }: Pick<MoodInput, 'lastWorkoutDay' | 'firstSeenDay' | 'trainingDays'>,
+  today: DayKey,
+): number {
+  const graceEnd = lastWorkoutDay === null ? addDays(firstSeenDay, 1) : firstSeenDay;
+  const after = lastWorkoutDay !== null && lastWorkoutDay > graceEnd ? lastWorkoutDay : graceEnd;
+  let missed = 0;
+  for (let day = addDays(after, 1); day < today; day = addDays(day, 1)) {
+    if (isTrainingDay(day, trainingDays)) missed++;
+  }
+  return missed;
 }
 
-export function computeMood(input: MoodInput): Mood {
-  const { lastWorkoutDay, firstSeenDay, today, daysPerWeek, weekCount, weekTarget, recentMilestoneDay } = input;
-  if (lastWorkoutDay === today) return 'hyped';
-  if (recentMilestoneDay !== null) {
-    const ago = daysBetween(recentMilestoneDay, today);
-    if (ago >= 0 && ago <= 2) return 'proud';
+export function computeMood(input: MoodInput): MoodResult {
+  const { now, lastWorkoutDay, trainingDays, comebackRepairedRecently, streak } = input;
+  const today = toLocalDay(now);
+  if (lastWorkoutDay === today) {
+    return { mood: 'hyped', physique: comebackRepairedRecently || streak >= 4 ? 'buff' : 'fit', missedTrainingDays: 0 };
   }
-  if (lastWorkoutDay === null && daysBetween(firstSeenDay, today) < 3) return 'happy';
+  const missedTrainingDays = countMissedTrainingDays(input, today);
+  if (missedTrainingDays >= 2) return { mood: 'gone', physique: null, missedTrainingDays };
+  if (missedTrainingDays === 1) return { mood: 'angry', physique: 'skeleton', missedTrainingDays };
+  if (isTrainingDay(today, trainingDays)) {
+    const [, mood, physique] = DECAY.findLast(([from]) => now.getHours() >= from) ?? DECAY[0];
+    return { mood, physique, missedTrainingDays };
+  }
+  const trainedYesterday = lastWorkoutDay !== null && daysBetween(lastWorkoutDay, today) === 1;
+  return { mood: trainedYesterday ? 'proud' : 'chill', physique: 'fit', missedTrainingDays };
+}
 
-  const gap = daysBetween(lastWorkoutDay ?? firstSeenDay, today);
-  const e = expectedGap(daysPerWeek);
-  const { reachable, needsEveryDay } = targetOutlook(today, weekCount, weekTarget);
-  if (gap <= e) return 'happy';
-  if (gap <= e + 1 && reachable) return 'chill';
-  if (gap <= 2 * e) return 'bored';
-  if (gap <= 3 * e || needsEveryDay) return 'grumpy';
-  return 'angry';
+const atLocal = (day: DayKey, hour: number) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d, hour);
+};
+
+/**
+ * Next local hour boundary (midnight or a decay hour) after `now` where the mood would change, assuming
+ * no new workout. Null when nothing changes within 8 days (e.g. `gone` stays gone).
+ */
+export function nextMoodChangeAt(now: Date, input: Omit<MoodInput, 'now'>): Date | null {
+  const current = computeMood({ ...input, now });
+  const today = toLocalDay(now);
+  for (let i = 0; i <= 8; i++) {
+    for (const [hour] of DECAY) {
+      const at = atLocal(addDays(today, i), hour);
+      if (at <= now) continue;
+      const next = computeMood({ ...input, now: at });
+      if (next.mood !== current.mood || next.physique !== current.physique) return at;
+    }
+  }
+  return null;
 }
 
 // Guardrails: playful → dramatic, about showing up only. No body/weight talk, no profanity.
@@ -68,22 +110,22 @@ export const MOOD_LINES: Record<CoachId, Record<Mood, string[]>> = {
       'Big moves today. The squad rack salutes you.',
     ],
     proud: [
-      'Weekly target smashed. I might tear up, bro.',
-      "That's a milestone! I'm telling everyone at the gym.",
+      'Yesterday was elite. Still proud, bro.',
+      "Rest day after a big session? That's how champions do it.",
       'Consistency king. Proud of you, for real.',
       'You set a goal and bodied it. Respect.',
     ],
     happy: [
-      'On schedule and looking sharp. Keep it rolling.',
-      "Rest day? Earned it. We go again soon.",
-      'Recovery is part of the program, champ.',
-      'Feeling good about this week, bro.',
+      "Training day, bro! Let's get after it.",
+      'Fresh morning, fresh gains. You in?',
+      "Today's the day. I already stretched for both of us.",
+      'Good morning, champ. The session is calling.',
     ],
     chill: [
-      'Easy does it. Next session whenever you are ready… soon, right?',
+      'Easy does it. Plenty of day left.',
       "Still on track. Let's not get too comfy though.",
-      "Plenty of time this week. I'm just stretching here.",
-      'Chillin. Warming up the playlist for you.',
+      "Chillin. Warming up the playlist for you.",
+      'Rest day vibes. Recovery is part of the program.',
     ],
     bored: [
       "Bro. I've counted the dumbbells twice.",
@@ -94,7 +136,7 @@ export const MOOD_LINES: Record<CoachId, Record<Mood, string[]>> = {
     ],
     grumpy: [
       "Not mad. Just pacing. Loudly.",
-      'The weekly target needs you EVERY day now. Lace up.',
+      "The day is running out, bro. Lace up.",
       "I hyped you up to the whole gym. Don't make me a liar.",
       "I've started talking to the foam roller. It doesn't talk back.",
     ],
@@ -105,6 +147,13 @@ export const MOOD_LINES: Record<CoachId, Record<Mood, string[]>> = {
       'I flipped the yoga mat. Dramatically. Come back.',
       'Plot twist: one workout fixes everything. Go.',
     ],
+    gone: [
+      'Here lies Gymbro. Died waiting for leg day.',
+      'RIP Gymbro. Last words: "one more set… with you."',
+      "Spooky news: I'm a ghost now. One workout brings me back.",
+      'The cobwebs on my tombstone are doing more reps than us.',
+      "I'll rise from the grave for one session. Just one. Deal?",
+    ],
   },
   sis: {
     hyped: [
@@ -114,21 +163,21 @@ export const MOOD_LINES: Record<CoachId, Record<Mood, string[]>> = {
       "Workout logged. I'm adding it to your highlight reel.",
     ],
     proud: [
-      'Target hit. Should I start calling you coach?',
-      "A milestone! Framing this one.",
+      "Yesterday's session? Still thinking about it.",
+      'Rest day earned. Framing yesterday.',
       'Consistent and unbothered. Love that for you.',
       'You promised yourself, you delivered. Respect.',
     ],
     happy: [
-      'Right on schedule. Smart training looks like this.',
-      'Rest is strategy. Enjoy it.',
+      'Training day. Smart people start early.',
+      "Morning! Today's session has your name on it.",
       "You're ahead of the game. Stay there.",
-      'All good here. Next round soon.',
+      'All good here. Round one today?',
     ],
     chill: [
       "Still on track. I'm watching, casually.",
       'No rush. But also, a little rush.',
-      "Plenty of week left. Don't let it fool you.",
+      'Rest is strategy. Enjoy it.',
       'Relaxed, but my competitive side is stretching.',
     ],
     bored: [
@@ -138,9 +187,9 @@ export const MOOD_LINES: Record<CoachId, Record<Mood, string[]>> = {
       'I miss our sessions. Is that weird? Whatever.',
     ],
     grumpy: [
-      'Every remaining day counts now. No pressure. Some pressure.',
+      'The day is slipping. Catch it.',
       "I'm not grumpy, I'm strategically disappointed.",
-      'Your week is slipping. Catch it.',
+      'Evening already. No pressure. Some pressure.',
       "I've drafted three motivational speeches. Don't make me use them.",
     ],
     angry: [
@@ -149,6 +198,13 @@ export const MOOD_LINES: Record<CoachId, Record<Mood, string[]>> = {
       'This silence is louder than my playlist. One workout. Today.',
       "I'm writing a breakup song. Chorus: 'Where did you go?'",
       'Final plot twist: you show up and we both win.',
+    ],
+    gone: [
+      'Here lies Gymsis. Cause of death: waiting.',
+      'RIP Gymsis. She was right about everything. Come prove it.',
+      "I'm a ghost now. Honestly, it's very dramatic. One workout revives me.",
+      'The spiders moved into my tombstone. They train more than us.',
+      'Haunting your phone until you train. Nothing personal.',
     ],
   },
 };
