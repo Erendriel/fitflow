@@ -1,0 +1,22 @@
+import { Stack } from 'expo-router';
+
+import { stackScreenOptions } from '@/shared/theme/navigation';
+
+export default function AppLayout() {
+  return (
+    <Stack screenOptions={stackScreenOptions}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="plan-session/[id]" options={{ title: '' }} />
+      <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
+      {/* The player owns the screen; leaving goes through its own cancel confirmation. */}
+      <Stack.Screen
+        name="player/[sessionId]"
+        options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name="summary/[sessionId]"
+        options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
+      />
+    </Stack>
+  );
+}
