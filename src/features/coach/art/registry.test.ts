@@ -32,3 +32,17 @@ describe('artFor', () => {
     expect(artFor(q({ physique: 'fit' }))).toBeNull();
   });
 });
+
+describe('alternative versions', () => {
+  const art: ArtRegistry = { 'bro-mood-happy': [11, 12], 'bro-outfit-boxer': 21 };
+  test('picks a version by seed, stable for the same seed', () => {
+    expect(artFor({ coach: 'bro', mood: 'happy', variant: 'bust', seed: 4 }, art)).toBe(11);
+    expect(artFor({ coach: 'bro', mood: 'happy', variant: 'bust', seed: 5 }, art)).toBe(12);
+    expect(artFor({ coach: 'bro', mood: 'happy', variant: 'bust', seed: 5 }, art)).toBe(12);
+  });
+  test('outfit ids resolve to their pictures', () => {
+    expect(
+      artFor({ coach: 'bro', mood: 'happy', variant: 'full', physique: 'fit', outfit: 'boxer' }, art),
+    ).toBe(21);
+  });
+});

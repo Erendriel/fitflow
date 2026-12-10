@@ -47,7 +47,10 @@ const asBand = (b?: string | null) => (b && b in coachColors.bands ? (b as BandI
 /** The coach as a raster illustration when one is registered (see art/registry.ts), else the procedural rig. */
 export function CoachArt(props: CoachArtProps) {
   const { coach, mood, physique, outfit, band, variant, size } = props;
-  const source = artFor({ coach, mood, physique, outfit, variant });
+  // Alternative versions rotate daily (local day number), never mid-screen.
+  const now = new Date();
+  const seed = now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate();
+  const source = artFor({ coach, mood, physique, outfit: asOutfit(outfit), variant, seed });
   if (source) return <RasterCoach source={source} {...props} />;
   const common = {
     coach,
