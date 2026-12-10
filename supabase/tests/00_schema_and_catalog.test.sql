@@ -6,7 +6,7 @@ select plan(22);
 select is(
   (select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity), 0,
   'every public table has RLS enabled');
-select is((select count(*)::int from pg_tables where schemaname = 'public'), 11, 'eleven public tables exist');
+select is((select count(*)::int from pg_tables where schemaname = 'public'), 16, 'sixteen public tables exist');
 
 -- Seed shape
 select ok((select count(*) from public.exercises) between 32 and 40, '32-40 exercises seeded');

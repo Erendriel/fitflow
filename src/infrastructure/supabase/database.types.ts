@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "exercises": {
+            "coin_ledger": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": string,"reason": string,"ref": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: string,"reason": string,"ref": string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: string,"reason"?: string,"ref"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"exercises": {
                   Row: {
                     "category": Database["public"]['Enums']["exercise_category"],"created_at": string,"default_reps": number | null,"default_seconds": number | null,"description": string,"difficulty": Database["public"]['Enums']["experience_level"],"equipment": (Database["public"]['Enums']["equipment"])[],"id": string,"image_url": string | null,"instructions": (string)[],"muscle_groups": (string)[],"name": string,"slug": string,"tips": (string)[],"updated_at": string,"video_url": string | null
                   }
@@ -149,6 +163,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shop_items": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["shop_item_kind"],"plan_id": string | null,"price": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["shop_item_kind"],"plan_id"?: string | null,"price": number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["shop_item_kind"],"plan_id"?: string | null,"price"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shop_items_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "workout_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"streak_shield_events": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"user_id": string,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"user_id": string,"week_start": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"user_id"?: string,"week_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"user_achievements": {
                   Row: {
                     "code": string,"created_at": string,"unlocked_at": string,"updated_at": string,"user_id": string
@@ -215,16 +263,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"workout_plans": {
+                },"user_unlocks": {
                   Row: {
-                    "created_at": string,"description": string,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"id": string,"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"name": string,"sessions_per_week": number,"updated_at": string,"weeks": number
+                    "created_at": string,"item_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description": string,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"id"?: string,"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"name": string,"sessions_per_week": number,"updated_at"?: string,"weeks": number
+                    "created_at"?: string,"item_id": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string,"equipment"?: (Database["public"]['Enums']["equipment"])[],"goal"?: Database["public"]['Enums']["fitness_goal"],"id"?: string,"level"?: Database["public"]['Enums']["experience_level"],"location"?: Database["public"]['Enums']["training_location"],"name"?: string,"sessions_per_week"?: number,"updated_at"?: string,"weeks"?: number
+                    "created_at"?: string,"item_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_unlocks_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "shop_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workout_plans": {
+                  Row: {
+                    "coin_price": number | null,"created_at": string,"description": string,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"id": string,"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"name": string,"sessions_per_week": number,"updated_at": string,"weeks": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coin_price"?: number | null,"created_at"?: string,"description": string,"equipment": (Database["public"]['Enums']["equipment"])[],"goal": Database["public"]['Enums']["fitness_goal"],"id"?: string,"level": Database["public"]['Enums']["experience_level"],"location": Database["public"]['Enums']["training_location"],"name": string,"sessions_per_week": number,"updated_at"?: string,"weeks": number
+                  }
+                  Update: {
+                    "coin_price"?: number | null,"created_at"?: string,"description"?: string,"equipment"?: (Database["public"]['Enums']["equipment"])[],"goal"?: Database["public"]['Enums']["fitness_goal"],"id"?: string,"level"?: Database["public"]['Enums']["experience_level"],"location"?: Database["public"]['Enums']["training_location"],"name"?: string,"sessions_per_week"?: number,"updated_at"?: string,"weeks"?: number
                   }
                   Relationships: [
                     
@@ -255,13 +323,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"xp_ledger": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": string,"reason": string,"ref": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: string,"reason": string,"ref": string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: string,"reason"?: string,"ref"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "assign_plan":
+            "_lock_user":
+{ Args: { "p_uid": string }; Returns: undefined
+                           },
+"_shields_held":
+{ Args: { "p_uid": string }; Returns: number
+                           },
+"_streak_walk":
+{ Args: { "p_uid": string }; Returns: {
+              "comeback_for": string,"outcome": string,"streak": number,"week_start": string,"workouts": number
+            }[]
+                           },
+"_week_workouts":
+{ Args: { "p_uid": string,"p_week": string }; Returns: number
+                           },
+"_weekly_target":
+{ Args: { "p_uid": string }; Returns: number
+                           },
+"assign_plan":
 { Args: { "p_plan_id": string }; Returns: {
               "created_at": string,
 "ended_on": string | null,
@@ -276,10 +375,37 @@ isOneToOne: false
         to: "plan_assignments"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"claim_week_rewards":
+{ Args: { "p_week_start": string }; Returns: {
+              "balance": number,"coins_awarded": number,"comeback_week": string,"shields_held": number,"streak": number,"week_hit": boolean
+            }[]
+                           },
+"level_for_xp":
+{ Args: { "p_xp": number }; Returns: number
+                           },
+"purchase_item":
+{ Args: { "p_item_id": string,"p_request_id"?: string }; Returns: number
+                           },
+"wallet":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "coins": number,"level": number,"level_xp": number,"next_level_xp": number,"xp": number
+            }[]
+                           },
+"week_of":
+{ Args: { "p_ts": string }; Returns: string
+                           },
+"weekly_streak":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "comeback_week": string,"shields_held": number,"streak": number,"week_workouts": number,"weekly_target": number
+            }[]
+                           },
+"xp_for_level":
+{ Args: { "p_level": number }; Returns: number
+                           }
           }
           Enums: {
-            "equipment": "none"|"dumbbells"|"resistance_bands"|"full_gym","exercise_category": "full_body"|"chest"|"back"|"shoulders"|"arms"|"legs"|"core"|"cardio","experience_level": "beginner"|"intermediate"|"advanced","fitness_goal": "lose_weight"|"build_muscle"|"improve_endurance"|"stay_active"|"general_fitness","session_status": "completed"|"cancelled","training_location": "home"|"gym"|"outdoors"
+            "equipment": "none"|"dumbbells"|"resistance_bands"|"full_gym","exercise_category": "full_body"|"chest"|"back"|"shoulders"|"arms"|"legs"|"core"|"cardio","experience_level": "beginner"|"intermediate"|"advanced","fitness_goal": "lose_weight"|"build_muscle"|"improve_endurance"|"stay_active"|"general_fitness","session_status": "completed"|"cancelled","shop_item_kind": "streak_shield"|"program_unlock"|"cosmetic","training_location": "home"|"gym"|"outdoors"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -399,7 +525,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "equipment": ["none", "dumbbells", "resistance_bands", "full_gym"],"exercise_category": ["full_body", "chest", "back", "shoulders", "arms", "legs", "core", "cardio"],"experience_level": ["beginner", "intermediate", "advanced"],"fitness_goal": ["lose_weight", "build_muscle", "improve_endurance", "stay_active", "general_fitness"],"session_status": ["completed", "cancelled"],"training_location": ["home", "gym", "outdoors"]
+            "equipment": ["none", "dumbbells", "resistance_bands", "full_gym"],"exercise_category": ["full_body", "chest", "back", "shoulders", "arms", "legs", "core", "cardio"],"experience_level": ["beginner", "intermediate", "advanced"],"fitness_goal": ["lose_weight", "build_muscle", "improve_endurance", "stay_active", "general_fitness"],"session_status": ["completed", "cancelled"],"shop_item_kind": ["streak_shield", "program_unlock", "cosmetic"],"training_location": ["home", "gym", "outdoors"]
           }
         }
 } as const

@@ -356,3 +356,20 @@ begin
     raise exception 'seed: unknown exercise slug in seed_sessions';
   end if;
 end $$;
+
+-- Shop (Phase D). Advanced programs cost coins; each has a matching program_unlock item.
+update public.workout_plans set coin_price = 300 where id = 'a0000000-0000-4000-8000-000000000003'; -- Bodyweight Mastery
+update public.workout_plans set coin_price = 400 where id = 'a0000000-0000-4000-8000-000000000006'; -- Gym Muscle Split
+update public.workout_plans set coin_price = 250 where id = 'a0000000-0000-4000-8000-000000000010'; -- Outdoor Sprint & Strength
+
+insert into public.shop_items (id, code, kind, title, price, plan_id) values
+('b0000000-0000-4000-8000-000000000001', 'streak-shield', 'streak_shield', 'Streak Shield', 100, null),
+('b0000000-0000-4000-8000-000000000002', 'band-coral', 'cosmetic', 'Coral Sweatband', 60, null),
+('b0000000-0000-4000-8000-000000000003', 'band-sky', 'cosmetic', 'Sky Sweatband', 80, null),
+('b0000000-0000-4000-8000-000000000004', 'band-violet', 'cosmetic', 'Violet Sweatband', 100, null),
+('b0000000-0000-4000-8000-000000000005', 'band-gold', 'cosmetic', 'Gold Sweatband', 120, null);
+
+insert into public.shop_items (id, code, kind, title, price, plan_id)
+select ('b0000000-0000-4000-8000-0000000001' || right(p.id::text, 2))::uuid,
+       'program-' || right(p.id::text, 2), 'program_unlock', 'Unlock ' || p.name, p.coin_price, p.id
+from public.workout_plans p where p.coin_price is not null;

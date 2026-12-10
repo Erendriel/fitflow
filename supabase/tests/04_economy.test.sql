@@ -1,0 +1,182 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(65);
+
+-- Users: 1 awards/RLS, 2 claims, 3-7 streak cases, 8 shop. All have a weekly target of 2 (preferences, no plan).
+insert into auth.users (id, email)
+select ('00000000-0000-4000-8000-00000000000' || i)::uuid, 'u' || i || '@test.local' from generate_series(1, 8) i;
+insert into public.user_preferences (user_id, goal, level, days_per_week, session_minutes, location, equipment)
+select ('00000000-0000-4000-8000-00000000000' || i)::uuid, 'general_fitness', 'beginner', 2, 30, 'home', array['none']::public.equipment[]
+from generate_series(1, 8) i;
+
+-- n completed 10-minute sessions for user u in the week `weeks_ago` before the current one (Tue, Wed, ...).
+create function pg_temp.train(u int, weeks_ago int, n int) returns void language sql as $$
+  insert into public.workout_sessions (user_id, status, started_at, ended_at, active_seconds)
+  select ('00000000-0000-4000-8000-00000000000' || u)::uuid, 'completed', t, t + interval '10 minutes', 600
+  from (select ((public.week_of(now()) - 7 * weeks_ago + d)::timestamp at time zone 'UTC') + interval '8 hours' as t
+        from generate_series(1, n) d) x;
+$$;
+create function pg_temp.wk(weeks_ago int) returns date language sql as $$ select public.week_of(now()) - 7 * weeks_ago $$;
+
+-- ---------------------------------------------------------------- levels
+select is(public.level_for_xp(0), 0, 'level 0 at 0 XP');
+select is(public.level_for_xp(99), 0, 'level 0 at 99 XP');
+select is(public.level_for_xp(100), 1, 'level 1 at 100 XP');
+select is(public.level_for_xp(282), 1, 'level 1 at 282 XP');
+select is(public.level_for_xp(283), 2, 'level 2 at 283 XP (round(100*2^1.5))');
+select is(public.level_for_xp(520), 3, 'level 3 at 520 XP');
+select is(public.level_for_xp(3161), 9, 'level 9 at 3161 XP');
+select is(public.level_for_xp(3162), 10, 'level 10 at 3162 XP');
+select is(public.xp_for_level(5), 1118, 'level 5 needs 1118 XP');
+
+-- ---------------------------------------------------------------- awards (user 1, all on 2026-11-03 UTC)
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+-- Client path: insert ... on conflict do nothing, as session-push.ts does.
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000001', 'completed', '2026-11-03 08:00Z', '2026-11-03 08:30Z', 600)
+  on conflict (id) do nothing;
+select is((select amount from public.coin_ledger where ref = '10000000-0000-4000-8000-000000000001'), 10, 'completed 600 s session earns 10 coins');
+select is((select amount from public.xp_ledger where ref = '10000000-0000-4000-8000-000000000001'), 30, 'XP = 20 + 10 minutes');
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000001', 'completed', '2026-11-03 08:00Z', '2026-11-03 08:30Z', 600)
+  on conflict (id) do nothing;
+update public.workout_sessions set active_seconds = 3000 where id = '10000000-0000-4000-8000-000000000001';
+select is((select count(*)::int from public.coin_ledger where reason = 'workout'), 1, 'replay and update do not pay twice');
+select is((select sum(amount)::int from public.xp_ledger), 30, 'XP unchanged after the update');
+
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000002', 'completed', '2026-11-03 09:00Z', '2026-11-03 09:10Z', 299),
+  ('10000000-0000-4000-8000-000000000003', 'cancelled', '2026-11-03 10:00Z', '2026-11-03 10:20Z', 900);
+select is((select count(*)::int from public.coin_ledger), 1, 'under 300 s or cancelled earns nothing');
+
+-- Bonus: exercises come in a later statement, like the push.
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000004', 'completed', '2026-11-03 11:00Z', '2026-11-03 12:30Z', 5000),
+  ('10000000-0000-4000-8000-000000000005', 'completed', '2026-11-03 13:00Z', '2026-11-03 13:20Z', 900);
+insert into public.session_exercises (session_id, exercise_id, position, skipped)
+select '10000000-0000-4000-8000-000000000004', id, row_number() over (order by slug), false from public.exercises order by slug limit 3;
+insert into public.session_exercises (session_id, exercise_id, position, skipped)
+select '10000000-0000-4000-8000-000000000005', id, row_number() over (order by slug), row_number() over (order by slug) = 2
+from public.exercises order by slug limit 3;
+select is((select amount from public.coin_ledger where reason = 'workout_bonus' and ref = '10000000-0000-4000-8000-000000000004'), 5, 'no skipped exercise: +5 bonus');
+select is((select count(*)::int from public.coin_ledger where reason = 'workout_bonus' and ref = '10000000-0000-4000-8000-000000000005'), 0, 'a skipped exercise: no bonus');
+select is((select amount from public.xp_ledger where ref = '10000000-0000-4000-8000-000000000004'), 80, 'XP caps at 20 + 60');
+
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000006', 'completed', '2026-11-03 18:00Z', '2026-11-03 18:20Z', 900);
+insert into public.session_exercises (session_id, exercise_id, position)
+select '10000000-0000-4000-8000-000000000006', id, 1 from public.exercises order by slug limit 1;
+select is((select count(*)::int from public.coin_ledger where ref = '10000000-0000-4000-8000-000000000006'), 0, '4th workout of the day earns nothing (cap 3), bonus included');
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000007', 'completed', '2026-11-04 08:00Z', '2026-11-04 08:20Z', 900);
+select is((select count(*)::int from public.coin_ledger where ref = '10000000-0000-4000-8000-000000000007'), 1, 'next day earns again');
+
+insert into public.workout_sessions (id, status, started_at, ended_at, active_seconds) values
+  ('10000000-0000-4000-8000-000000000008', 'cancelled', '2026-11-05 08:00Z', '2026-11-05 08:20Z', 900);
+update public.workout_sessions set status = 'completed' where id = '10000000-0000-4000-8000-000000000008';
+select is((select count(*)::int from public.coin_ledger where ref = '10000000-0000-4000-8000-000000000008'), 1, 'status flipped to completed earns');
+
+select is((select coins from public.wallet()), 55, 'wallet: 5 x 10 coins + 5 bonus');
+select is((select xp from public.wallet()), 30 + 80 + 35 + 35 + 35, 'wallet: XP sum');
+select is((select level from public.wallet()), 1, 'wallet: level from XP (215 XP)');
+select is((select next_level_xp from public.wallet()), 283, 'wallet: next level threshold');
+
+-- ---------------------------------------------------------------- RLS
+select throws_ok($$insert into public.coin_ledger (user_id, amount, reason, ref) values (auth.uid(), 999, 'workout', 'x')$$,
+  '42501', null, 'clients cannot insert coins');
+select throws_ok($$insert into public.xp_ledger (user_id, amount, reason, ref) values (auth.uid(), 999, 'workout', 'x')$$,
+  '42501', null, 'clients cannot insert XP');
+select throws_ok($$update public.coin_ledger set amount = 999$$, '42501', null, 'clients cannot update coins');
+select throws_ok($$insert into public.streak_shield_events (user_id, week_start, kind) values (auth.uid(), '2026-11-02', 'bought')$$,
+  '42501', null, 'clients cannot grant themselves shields');
+select throws_ok($$insert into public.user_unlocks (user_id, item_id) select auth.uid(), id from public.shop_items limit 1$$,
+  '42501', null, 'clients cannot unlock items directly');
+reset role;
+insert into public.coin_ledger (user_id, amount, reason, ref) values ('00000000-0000-4000-8000-000000000002', 7, 'week_hit', 'test');
+set local role authenticated;
+select is((select count(*)::int from public.coin_ledger where user_id <> auth.uid()), 0, 'other users'' coins are invisible');
+select is((select count(*)::int from public.xp_ledger where user_id <> auth.uid()), 0, 'other users'' XP is invisible');
+reset role;
+delete from public.coin_ledger where ref = 'test';
+
+-- ---------------------------------------------------------------- claim_week_rewards (user 2)
+select pg_temp.train(2, 1, 2);
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select is((select row(week_hit, coins_awarded)::text from public.claim_week_rewards(pg_temp.wk(1))), '(t,30)', 'hit week pays 30');
+select is((select row(week_hit, coins_awarded)::text from public.claim_week_rewards(pg_temp.wk(1))), '(t,0)', 'claim is idempotent');
+select is((select count(*)::int from public.coin_ledger where reason = 'week_hit'), 1, 'one week_hit row');
+select is((select row(week_hit, coins_awarded)::text from public.claim_week_rewards(pg_temp.wk(0))), '(f,0)', 'current week not hit yet: nothing');
+select is((select row(week_hit, coins_awarded)::text from public.claim_week_rewards(pg_temp.wk(2))), '(f,0)', 'missed week: nothing');
+select throws_ok(format('select * from public.claim_week_rewards(%L)', pg_temp.wk(-1)), 'P0001', 'week_not_claimable', 'future week is refused');
+select throws_ok(format('select * from public.claim_week_rewards(%L)', pg_temp.wk(1) + 2), 'P0001', 'invalid_week', 'week must start on Monday');
+reset role;
+select pg_temp.train(2, 0, 2);
+set local role authenticated;
+select is((select row(week_hit, coins_awarded)::text from public.claim_week_rewards(pg_temp.wk(0))), '(t,30)', 'current week pays once hit');
+
+-- ---------------------------------------------------------------- streak
+reset role;
+-- user 3: four hit weeks in a row, the last one being the current week
+select pg_temp.train(3, 3, 2), pg_temp.train(3, 2, 2), pg_temp.train(3, 1, 2), pg_temp.train(3, 0, 2);
+-- user 4: hit, missed with a shield bought earlier, hit
+select pg_temp.train(4, 3, 2), pg_temp.train(4, 1, 2);
+insert into public.streak_shield_events (user_id, week_start, kind) values ('00000000-0000-4000-8000-000000000004', pg_temp.wk(3), 'bought');
+-- user 5: hit, missed, repaired with target + 1
+select pg_temp.train(5, 3, 2), pg_temp.train(5, 1, 3);
+-- user 6: hit, hit, missed, only the plain target the week after -> reset, that week starts a new streak
+select pg_temp.train(6, 4, 2), pg_temp.train(6, 3, 2), pg_temp.train(6, 1, 2);
+-- user 7: hit, missed last week, comeback quest open this week
+select pg_temp.train(7, 2, 2);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
+select is((select streak from public.weekly_streak()), 4, 'hit chain including the current week');
+select is((select coins_awarded from public.claim_week_rewards(pg_temp.wk(0))), 30 + 50, 'week + 4-week milestone');
+select is((select ref from public.coin_ledger where reason = 'streak_milestone'), 'streak:4:' || pg_temp.wk(0), 'milestone ref');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
+select is((select row(streak, shields_held, comeback_week)::text from public.weekly_streak()), '(2,0,)', 'shield protects the missed week');
+select is((select week_start from public.streak_shield_events where kind = 'consumed'), pg_temp.wk(2), 'consumption recorded for the missed week');
+select is((select streak from public.weekly_streak()), 2, 'recomputing does not consume again');
+select is((select count(*)::int from public.streak_shield_events where kind = 'consumed'), 1, 'one consumed event');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select is((select row(streak, comeback_week)::text from public.weekly_streak()), '(2,)', 'comeback repaired the missed week');
+select is((select coins_awarded from public.claim_week_rewards(pg_temp.wk(1))), 30 + 40, 'week + comeback reward');
+select is((select ref from public.coin_ledger where reason = 'comeback'), 'comeback:' || pg_temp.wk(2), 'comeback ref is the missed week');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select is((select streak from public.weekly_streak()), 1, 'failed comeback resets; the plain-target week starts a new streak');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000007","role":"authenticated"}', true);
+select is((select row(streak, comeback_week)::text from public.weekly_streak()), format('(1,%s)', pg_temp.wk(1)), 'comeback quest open for last week');
+
+-- ---------------------------------------------------------------- shop (user 8)
+reset role;
+insert into public.coin_ledger (user_id, amount, reason, ref) values ('00000000-0000-4000-8000-000000000008', 500, 'week_hit', 'test:1');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
+select is(public.purchase_item('b0000000-0000-4000-8000-000000000002'), 440, 'cosmetic bought, new balance returned');
+select throws_ok($$select public.purchase_item('b0000000-0000-4000-8000-000000000002')$$, 'P0001', 'already_owned', 'cannot buy twice');
+select is(public.purchase_item('b0000000-0000-4000-8000-000000000001'), 340, 'first shield');
+select is(public.purchase_item('b0000000-0000-4000-8000-000000000001'), 240, 'second shield');
+select throws_ok($$select public.purchase_item('b0000000-0000-4000-8000-000000000001')$$, 'P0001', 'shield_limit', 'max 2 shields held');
+select is(public.purchase_item('b0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000001'), 160, 'request id purchase');
+select is(public.purchase_item('b0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000001'), 160, 'same request id is a no-op');
+select throws_ok($$select public.purchase_item(gen_random_uuid())$$, 'P0001', 'item_not_found', 'unknown item');
+
+-- assign_plan: the first assignment (onboarding) may be a priced plan; later switches need the unlock.
+select lives_ok($$select public.assign_plan('a0000000-0000-4000-8000-000000000006')$$, 'onboarding may assign a priced plan');
+select lives_ok($$select public.assign_plan('a0000000-0000-4000-8000-000000000001')$$, 'switch to a free plan');
+select throws_ok($$select public.assign_plan('a0000000-0000-4000-8000-000000000010')$$, 'P0001', 'plan_locked', 'locked plan is refused');
+select throws_ok($$select public.purchase_item('b0000000-0000-4000-8000-000000000110')$$, 'P0001', 'insufficient_coins', 'not enough coins');
+reset role;
+insert into public.coin_ledger (user_id, amount, reason, ref) values ('00000000-0000-4000-8000-000000000008', 100, 'week_hit', 'test:2');
+set local role authenticated;
+select is(public.purchase_item('b0000000-0000-4000-8000-000000000110'), 10, 'program unlocked');
+select lives_ok($$select public.assign_plan('a0000000-0000-4000-8000-000000000010')$$, 'unlocked plan can be assigned');
+
+select * from finish();
+rollback;
