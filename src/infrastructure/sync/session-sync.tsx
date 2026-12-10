@@ -4,7 +4,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, use, useCallback, useEffect, useRef, type PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
 
+import { addDays, startOfIsoWeekDay, toLocalDay } from '@/core/dates';
 import { useSession } from '@/features/auth/session-provider';
+import { economyRepository } from '@/infrastructure/repositories/economy-repository';
 import { sessionRepository } from '@/infrastructure/repositories/session-repository';
 
 import { flushOutbox } from './outbox';
@@ -30,10 +32,17 @@ function useSessionSync() {
     try {
       await flushOutbox(db, userId, sessionRepository.push);
       if (pulledFor.current !== userId) {
+        // Once per launch: the server needs the local zone for reward days and streak weeks.
+        await economyRepository.syncTimezone(userId, Intl.DateTimeFormat().resolvedOptions().timeZone);
         const added = await sessionRepository.pull(db, userId);
         pulledFor.current = userId;
         if (added > 0) await queryClient.invalidateQueries({ queryKey: sessionsQueryKey(userId) });
       }
+      // Idempotent server-side: pays the weekly target, comeback and milestone coins once uploads landed.
+      const thisMonday = startOfIsoWeekDay(toLocalDay(new Date()));
+      await economyRepository.claimWeek(addDays(thisMonday, -7));
+      await economyRepository.claimWeek(thisMonday);
+      await queryClient.invalidateQueries({ queryKey: ['economy'] });
     } catch (e) {
       // Expected while offline or when the server is down; queued rows stay and retry later.
       console.warn('session sync failed', e);

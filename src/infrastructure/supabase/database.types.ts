@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age": number | null,"created_at": string,"id": string,"name": string | null,"timezone": string,"updated_at": string
+                    "age": number | null,"coach": string,"coach_band": string | null,"created_at": string,"id": string,"name": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age"?: number | null,"created_at"?: string,"id": string,"name"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "age"?: number | null,"coach"?: string,"coach_band"?: string | null,"created_at"?: string,"id": string,"name"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "age"?: number | null,"created_at"?: string,"id"?: string,"name"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "age"?: number | null,"coach"?: string,"coach_band"?: string | null,"created_at"?: string,"id"?: string,"name"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
