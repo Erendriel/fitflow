@@ -65,7 +65,15 @@ export function WorkoutPlayer({ sessionId, planSessionId }: { sessionId: string;
   return <StartScreen sessionId={sessionId} planSessionId={planSessionId} userId={userId} />;
 }
 
-function StartScreen({ sessionId, planSessionId, userId }: { sessionId: string; planSessionId: string; userId: string }) {
+function StartScreen({
+  sessionId,
+  planSessionId,
+  userId,
+}: {
+  sessionId: string;
+  planSessionId: string;
+  userId: string;
+}) {
   const plan = usePlanSession(planSessionId);
 
   if (plan.isPending) {

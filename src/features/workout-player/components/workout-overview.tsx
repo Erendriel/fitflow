@@ -47,7 +47,12 @@ export function WorkoutOverview({ name, exercises, estMinutes, onStart, onClose 
         </View>
       </ScrollView>
       <View style={styles.footer}>
-        <Button title="Start" size="lg" icon={{ ios: 'play.fill', android: 'play_arrow' }} onPress={onStart} />
+        <Button
+          title="Start"
+          size="lg"
+          icon={{ ios: 'play.fill', android: 'play_arrow' }}
+          onPress={onStart}
+        />
       </View>
     </SafeAreaView>
   );

@@ -4,9 +4,21 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { labels } from '@/features/onboarding/schemas';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import type { ActivePlan } from '@/infrastructure/repositories/plan-repository';
-import { Button, Card, EmptyState, ErrorState, Icon, ProgressRing, Skeleton, Text } from '@/shared/components';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Icon,
+  ProgressRing,
+  Skeleton,
+  Text,
+} from '@/shared/components';
 import { Screen } from '@/shared/layouts';
 import { colors, radius, spacing } from '@/shared/theme';
+
+// File import (not the feature index): the player feature imports workouts hooks.
+import { ResumeWorkoutCard } from '@/features/workout-player/components/resume-workout-card';
 
 import { useActivePlan, useWeekSessions } from '../hooks/use-plans';
 import { greeting } from '../services/greeting';
@@ -21,14 +33,20 @@ export function HomeDashboard() {
 
   return (
     <Screen
-      refreshControl={<RefreshControl refreshing={active.isRefetching} onRefresh={refresh} tintColor={colors.primary} />}
+      refreshControl={
+        <RefreshControl refreshing={active.isRefetching} onRefresh={refresh} tintColor={colors.primary} />
+      }
       contentContainerStyle={styles.content}>
       <View style={styles.greeting}>
-        <Text variant="caption">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
+        <Text variant="caption">
+          {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+        </Text>
         <Text variant="title" accessibilityRole="header">
           {greeting(new Date().getHours(), profile.data?.name)}
         </Text>
       </View>
+
+      <ResumeWorkoutCard />
 
       {active.isPending ? (
         <HomeSkeleton />
@@ -60,7 +78,15 @@ export function HomeDashboard() {
   );
 }
 
-function NextWorkout({ active, done, loading }: { active: ActivePlan; done?: ReadonlySet<string>; loading: boolean }) {
+function NextWorkout({
+  active,
+  done,
+  loading,
+}: {
+  active: ActivePlan;
+  done?: ReadonlySet<string>;
+  loading: boolean;
+}) {
   if (loading) return <Skeleton height={148} radius={radius.md} />;
   const next = nextSession(active.plan.sessions, done ?? new Set());
   if (!next) return null; // a plan without sessions: nothing to start
@@ -103,7 +129,9 @@ function WeeklyTarget({ target, count }: { target: number; count?: number }) {
       <View style={styles.flex}>
         <Text variant="subheading">Weekly target</Text>
         <Text variant="caption">
-          {value >= target ? 'Target hit. Anything more is a bonus.' : `${target - value} more to hit your ${target} this week.`}
+          {value >= target
+            ? 'Target hit. Anything more is a bonus.'
+            : `${target - value} more to hit your ${target} this week.`}
         </Text>
       </View>
     </Card>

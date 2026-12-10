@@ -15,10 +15,22 @@ const RING = 240;
 const URGENT_MS = 3_000;
 
 /** Catalog photo when available, category glyph otherwise (also offline without the catalog). */
-function Photo({ exerciseId, style, iconSize }: { exerciseId: string; style: StyleProp<ViewStyle>; iconSize: number }) {
+function Photo({
+  exerciseId,
+  style,
+  iconSize,
+}: {
+  exerciseId: string;
+  style: StyleProp<ViewStyle>;
+  iconSize: number;
+}) {
   const catalog = useExercise(exerciseId).data;
   return (
-    <ExerciseImage exercise={catalog ?? { image_url: null, category: 'full_body' }} iconSize={iconSize} style={style} />
+    <ExerciseImage
+      exercise={catalog ?? { image_url: null, category: 'full_body' }}
+      iconSize={iconSize}
+      style={style}
+    />
   );
 }
 
@@ -84,10 +96,19 @@ export function RestPanel({
         </Text>
       </View>
       <View style={styles.center}>
-        <Countdown remainingMs={remainingMs} totalMs={step.seconds * 1000} label="Rest" size={RING} urgent={urgent} />
+        <Countdown
+          remainingMs={remainingMs}
+          totalMs={step.seconds * 1000}
+          label="Rest"
+          size={RING}
+          urgent={urgent}
+        />
       </View>
       {next && (
-        <View style={styles.next} accessible accessibilityLabel={`Up next: ${next.exercise.name}, set ${next.step.set} of ${next.step.totalSets}`}>
+        <View
+          style={styles.next}
+          accessible
+          accessibilityLabel={`Up next: ${next.exercise.name}, set ${next.step.set} of ${next.step.totalSets}`}>
           <Photo exerciseId={next.exercise.exerciseId} iconSize={24} style={styles.thumb} />
           <View style={styles.flex}>
             <Text variant="caption">Up next</Text>

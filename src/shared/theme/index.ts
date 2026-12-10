@@ -49,7 +49,27 @@ export const type = {
   body: { fontSize: 15, lineHeight: 22, fontWeight: '400', color: colors.text },
   label: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: colors.text },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400', color: colors.textMuted },
-  stat: { fontFamily: fonts.displayMedium, fontSize: 28, lineHeight: 32, color: colors.text, fontVariant: ['tabular-nums'] },
+  countdown: {
+    fontFamily: fonts.displayMedium,
+    fontSize: 68,
+    lineHeight: 76,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  counter: {
+    fontFamily: fonts.displayMedium,
+    fontSize: 51,
+    lineHeight: 60,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  stat: {
+    fontFamily: fonts.displayMedium,
+    fontSize: 28,
+    lineHeight: 32,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
 } as const satisfies Record<string, TextStyle>;
 
 export type TypeVariant = keyof typeof type;

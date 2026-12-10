@@ -17,7 +17,13 @@ export type ControlButtonProps = {
 };
 
 /** Round transport control with a caption (Previous / Pause / Skip). */
-export function ControlButton({ icon, label, onPress, disabled = false, prominent = false }: ControlButtonProps) {
+export function ControlButton({
+  icon,
+  label,
+  onPress,
+  disabled = false,
+  prominent = false,
+}: ControlButtonProps) {
   const { animatedStyle, onPressIn, onPressOut } = usePressScale(0.92);
   return (
     <AnimatedPressable

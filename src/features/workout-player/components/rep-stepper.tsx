@@ -34,7 +34,11 @@ export function RepStepper({ value, target, onChange }: RepStepperProps) {
         <Text style={styles.number}>{value}</Text>
         <Text variant="caption">{value === target ? 'target reps' : `target ${target}`}</Text>
       </View>
-      <IconButton icon={{ ios: 'plus', android: 'add' }} accessibilityLabel="One rep more" onPress={() => change(1)} />
+      <IconButton
+        icon={{ ios: 'plus', android: 'add' }}
+        accessibilityLabel="One rep more"
+        onPress={() => change(1)}
+      />
     </View>
   );
 }
@@ -42,5 +46,5 @@ export function RepStepper({ value, target, onChange }: RepStepperProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
   value: { alignItems: 'center', minWidth: spacing.xxxl * 2 },
-  number: { ...type.stat, fontSize: type.display.fontSize * 1.5, lineHeight: type.display.lineHeight * 1.5 },
+  number: type.counter,
 });

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExercises } from '@/features/exercises';
+import { SummaryProgress } from '@/features/progress';
 import { formatDuration } from '@/features/workouts/services/format';
 import { Badge, Button, EmptyState, ErrorState, Skeleton, StatTile, Text } from '@/shared/components';
 import { Screen } from '@/shared/layouts';
@@ -67,7 +68,7 @@ export function WorkoutSummary({ sessionId }: { sessionId: string }) {
           <StatTile label="Exercises" value={`${done}/${total}`} />
         </View>
 
-        {/* TODO(lead): <SummaryProgress /> */}
+        <SummaryProgress sessionId={sessionId} />
 
         <View>
           {exercises.map((e) => {
@@ -81,7 +82,11 @@ export function WorkoutSummary({ sessionId }: { sessionId: string }) {
                   .filter(Boolean)
                   .join(' · ');
             return (
-              <View key={e.position} style={styles.row} accessible accessibilityLabel={`${nameOf(e.exercise_id)}: ${result}`}>
+              <View
+                key={e.position}
+                style={styles.row}
+                accessible
+                accessibilityLabel={`${nameOf(e.exercise_id)}: ${result}`}>
                 <Text variant="subheading" style={styles.flex} color={e.skipped ? 'textMuted' : 'text'}>
                   {nameOf(e.exercise_id)}
                 </Text>

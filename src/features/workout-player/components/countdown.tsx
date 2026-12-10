@@ -35,9 +35,5 @@ export function Countdown({ remainingMs, totalMs, label, size, urgent = false }:
 
 const styles = StyleSheet.create({
   // Fixed size: the digits must fit inside the ring at any text scale (the ring's label carries the value).
-  time: {
-    ...type.stat,
-    fontSize: type.display.fontSize * 2,
-    lineHeight: type.display.lineHeight * 2,
-  },
+  time: type.countdown,
 });

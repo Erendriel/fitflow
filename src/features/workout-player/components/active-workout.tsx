@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
+import { useKeepAwake } from 'expo-keep-awake';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -39,7 +40,8 @@ export function ActiveWorkout({ player, now, dispatch, onDiscard }: ActiveWorkou
 
   // Reps typed for this set; a new step starts again from its target.
   const [draft, setDraft] = useState<{ stepIndex: number; reps: number } | null>(null);
-  const reps = draft?.stepIndex === player.stepIndex ? draft.reps : step.kind === 'work' ? (step.reps ?? 0) : 0;
+  const reps =
+    draft?.stepIndex === player.stepIndex ? draft.reps : step.kind === 'work' ? (step.reps ?? 0) : 0;
 
   const nextStep = player.steps[player.stepIndex + 1];
   const next =
@@ -52,13 +54,27 @@ export function ActiveWorkout({ player, now, dispatch, onDiscard }: ActiveWorkou
     step.kind === 'rest'
       ? `Rest, ${spokenClock(step.seconds * 1000)}.${next ? ` Up next: ${next.exercise.name}.` : ''}`
       : `${exercise.name}, set ${step.set} of ${step.totalSets}${step.reps !== null ? `, ${step.reps} reps` : step.seconds !== null ? `, ${spokenClock(step.seconds * 1000)}` : ''}.`;
-  useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(announcement);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- announce on step change only, not when text inputs change
-  }, [player.stepIndex]);
+  const announce = useEffectEvent(() => AccessibilityInfo.announceForAccessibility(announcement));
+  useEffect(() => announce(), [player.stepIndex]);
 
   const endWorkout = () =>
-    confirmEndWorkout(player, { finish: () => send('FINISH'), cancel: () => send('CANCEL'), discard: onDiscard });
+    confirmEndWorkout(player, {
+      finish: () => send('FINISH'),
+      cancel: () => send('CANCEL'),
+      discard: onDiscard,
+    });
+
+  // The screen must not sleep mid-set; released automatically when the workout unmounts.
+  useKeepAwake();
+  // Android back goes through the same confirmation as the close button, never straight out.
+  const onBack = useEffectEvent(() => {
+    endWorkout();
+    return true;
+  });
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => sub.remove();
+  }, []);
 
   const primary =
     step.kind === 'rest'
@@ -72,7 +88,11 @@ export function ActiveWorkout({ player, now, dispatch, onDiscard }: ActiveWorkou
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <View style={styles.header}>
-        <IconButton icon={{ ios: 'xmark', android: 'close' }} accessibilityLabel="End workout" onPress={endWorkout} />
+        <IconButton
+          icon={{ ios: 'xmark', android: 'close' }}
+          accessibilityLabel="End workout"
+          onPress={endWorkout}
+        />
         <WorkoutProgress player={player} />
         <Text
           variant="label"
@@ -121,7 +141,9 @@ export function ActiveWorkout({ player, now, dispatch, onDiscard }: ActiveWorkou
             onPress={() => send('PREVIOUS_EXERCISE')}
           />
           <ControlButton
-            icon={paused ? { ios: 'play.fill', android: 'play_arrow' } : { ios: 'pause.fill', android: 'pause' }}
+            icon={
+              paused ? { ios: 'play.fill', android: 'play_arrow' } : { ios: 'pause.fill', android: 'pause' }
+            }
             label={paused ? 'Resume' : 'Pause'}
             prominent
             onPress={() => send(paused ? 'RESUME' : 'PAUSE')}

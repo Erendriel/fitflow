@@ -21,7 +21,11 @@ export function ExerciseInstructions({ exercise }: { exercise: Pick<Exercise, 'i
           How to do it
         </Text>
         <Icon
-          name={open ? { ios: 'chevron.up', android: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more' }}
+          name={
+            open
+              ? { ios: 'chevron.up', android: 'expand_less' }
+              : { ios: 'chevron.down', android: 'expand_more' }
+          }
           size={16}
           color="primary"
         />
