@@ -7,6 +7,7 @@
 //   2. fits it in a 512x512 transparent canvas: busts centred, full-body pictures standing on the bottom edge;
 //   3. writes a compressed WebP to assets/coach/;
 //   4. regenerates src/features/coach/art/generated.ts (alternative versions grouped under one key).
+// Demos (`<coach>-demo-<exercise-slug>-<frame>.png`) keep one scale across their frames; the array is the frames in order.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -18,11 +19,16 @@ const genFile = path.join(root, 'src/features/coach/art/generated.ts');
 const SIZE = 512;
 const PAD = 16;
 
-const NAME = /^(bro|sis)-(mood-[a-z]+|physique-[a-z]+|outfit-[a-z-]+?|grave)(?:-(\d+))?\.png$/;
+const NAME = /^(bro|sis)-(mood-[a-z]+|physique-[a-z]+|outfit-[a-z-]+?|demo-[a-z-]+?|grave)(?:-(\d+))?\.png$/;
+const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
+const BOX = SIZE - PAD * 2;
+const webp = (img, out) =>
+  img.webp({ quality: 88, alphaQuality: 95, effort: 6 }).toFile(path.join(outDir, out));
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
+// Pass 1: parse names and trim every picture, grouped by key (versions, or the frames of a demo).
 const groups = new Map();
 const skipped = [];
 for (const file of readdirSync(srcDir).sort()) {
@@ -33,36 +39,54 @@ for (const file of readdirSync(srcDir).sort()) {
   }
   const [, coach, kind, version] = m;
   const key = `${coach}-${kind}`;
-  const bust = kind.startsWith('mood-');
-  const out = `${key}${version ? `-${version}` : ''}.webp`;
-
-  const trimmed = await sharp(path.join(srcDir, file)).trim({ threshold: 1 }).toBuffer();
-  if (bust)
-    await sharp(trimmed)
-      .resize(SIZE - PAD * 2, SIZE - PAD * 2, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .extend({ top: PAD, bottom: PAD, left: PAD, right: PAD, background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .webp({ quality: 88, alphaQuality: 95, effort: 6 })
-      .toFile(path.join(outDir, out));
-  // Full-body art stands on the bottom edge so feet share one baseline across physiques and outfits.
-  else {
-    const meta = await sharp(trimmed).metadata();
-    const scale = Math.min((SIZE - PAD * 2) / meta.width, (SIZE - PAD * 2) / meta.height);
-    const w = Math.round(meta.width * scale);
-    const h = Math.round(meta.height * scale);
-    const body = await sharp(trimmed).resize(w, h).toBuffer();
-    await sharp({
-      create: { width: SIZE, height: SIZE, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-    })
-      .composite([{ input: body, left: Math.round((SIZE - w) / 2), top: SIZE - PAD - h }])
-      .webp({ quality: 88, alphaQuality: 95, effort: 6 })
-      .toFile(path.join(outDir, out));
-  }
+  const { data, info } = await sharp(path.join(srcDir, file))
+    .trim({ threshold: 1 })
+    .toBuffer({ resolveWithObject: true });
   if (!groups.has(key)) groups.set(key, []);
-  groups.get(key).push(out);
+  groups
+    .get(key)
+    .push({ out: `${key}${version ? `-${version}` : ''}.webp`, data, w: info.width, h: info.height });
 }
 
-const lines = [...groups].map(([key, files]) => {
-  const reqs = files.map((f) => `require('../../../../assets/coach/${f}')`);
+// Bottom-centred in the canvas, so feet (or hands and feet) share one floor line.
+const standOnFloor = async ({ data, out }, w, h) =>
+  webp(
+    sharp({ create: { width: SIZE, height: SIZE, channels: 4, background: CLEAR } }).composite([
+      {
+        input: await sharp(data).resize(w, h).toBuffer(),
+        left: Math.round((SIZE - w) / 2),
+        top: SIZE - PAD - h,
+      },
+    ]),
+    out,
+  );
+
+// Pass 2: frame and write.
+for (const [key, pics] of groups) {
+  const kind = key.split('-')[1];
+  if (kind === 'mood') {
+    for (const p of pics)
+      await webp(
+        sharp(p.data)
+          .resize(BOX, BOX, { fit: 'contain', background: CLEAR })
+          .extend({ top: PAD, bottom: PAD, left: PAD, right: PAD, background: CLEAR }),
+        p.out,
+      );
+  } else if (kind === 'demo') {
+    // Frames come from different canvases, so trim-and-fit each would change the character's size mid-move.
+    // All frames get the same body width instead (it barely changes in a rep), as large as the tallest frame allows.
+    const width = Math.min(BOX, ...pics.map((p) => (BOX * p.w) / p.h));
+    for (const p of pics) await standOnFloor(p, Math.round(width), Math.round((p.h * width) / p.w));
+  } else {
+    for (const p of pics) {
+      const scale = Math.min(BOX / p.w, BOX / p.h);
+      await standOnFloor(p, Math.round(p.w * scale), Math.round(p.h * scale));
+    }
+  }
+}
+
+const lines = [...groups].map(([key, pics]) => {
+  const reqs = pics.map(({ out: f }) => `require('../../../../assets/coach/${f}')`);
   return `  '${key}': ${reqs.length === 1 ? reqs[0] : `[${reqs.join(', ')}]`},`;
 });
 writeFileSync(

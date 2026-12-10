@@ -61,3 +61,22 @@ export function artFor(
   // Until full-body art exists, the mood portrait stands in (better than the procedural fallback).
   return dressed ?? get(`${coach}-physique-${body}`) ?? get(`${coach}-mood-${mood}`) ?? null;
 }
+
+/** Holds that reuse another demo's frame: a plank is the push-up's top position. */
+const DEMO_STILLS: Readonly<Record<string, readonly [slug: string, frame: number]>> = {
+  plank: ['push-up', 0],
+};
+
+/** Illustrated frames of an exercise demo in order (start, end, …), or null to use the procedural rig. */
+export function demoArtFor(
+  coach: CoachId,
+  slug: string,
+  art: ArtRegistry = COACH_ART,
+): readonly number[] | null {
+  const still = DEMO_STILLS[slug];
+  const frames = art[`${coach}-demo-${still ? still[0] : slug}`];
+  if (frames === undefined) return null;
+  const list = Array.isArray(frames) ? frames : [frames as number];
+  if (still) return list[still[1]] === undefined ? null : [list[still[1]]];
+  return list.length ? list : null;
+}

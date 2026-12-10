@@ -1,4 +1,4 @@
-import { artFor, type ArtQuery, type ArtRegistry } from './registry';
+import { artFor, demoArtFor, type ArtQuery, type ArtRegistry } from './registry';
 
 const art: ArtRegistry = {
   'bro-grave': 1,
@@ -59,4 +59,16 @@ test('gone bust prefers the ghost portrait', () => {
   const art: ArtRegistry = { 'sis-grave': 1, 'sis-mood-gone': 9 };
   expect(artFor({ coach: 'sis', mood: 'gone', variant: 'bust' }, art)).toBe(9);
   expect(artFor({ coach: 'sis', mood: 'gone', variant: 'full' }, art)).toBe(1);
+});
+
+describe('demoArtFor', () => {
+  const art: ArtRegistry = { 'bro-demo-push-up': [31, 32], 'bro-demo-bodyweight-squat': 41 };
+  test('frames in order', () => expect(demoArtFor('bro', 'push-up', art)).toEqual([31, 32]));
+  test('a single picture is one frame', () =>
+    expect(demoArtFor('bro', 'bodyweight-squat', art)).toEqual([41]));
+  test('plank is the push-up start frame', () => expect(demoArtFor('bro', 'plank', art)).toEqual([31]));
+  test('no art falls back', () => {
+    expect(demoArtFor('sis', 'push-up', art)).toBeNull();
+    expect(demoArtFor('bro', 'burpee', art)).toBeNull();
+  });
 });
