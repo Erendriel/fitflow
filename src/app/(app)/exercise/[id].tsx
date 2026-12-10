@@ -1,12 +1,8 @@
-import { Text } from '@/shared/components';
-import { Screen } from '@/shared/layouts';
+import { useLocalSearchParams } from 'expo-router';
 
-// Placeholder until Phase 4.
+import { ExerciseDetail } from '@/features/exercises';
+
 export default function ExerciseScreen() {
-  return (
-    <Screen>
-      <Text variant="title">Exercise</Text>
-      <Text color="textMuted">Coming in Phase 4.</Text>
-    </Screen>
-  );
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <ExerciseDetail id={id} />;
 }
