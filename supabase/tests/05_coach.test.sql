@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(9);
 
 insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000c1', 'coach@test.local');
 set local role authenticated;
@@ -17,6 +17,14 @@ select '00000000-0000-4000-8000-0000000000c1', id from public.shop_items where c
 set local role authenticated;
 select lives_ok($$update public.profiles set coach_band = 'band-coral' where id = auth.uid()$$, 'owned band can be equipped');
 select lives_ok($$update public.profiles set coach_band = null where id = auth.uid()$$, 'band can be removed');
+
+select throws_ok($$update public.profiles set coach_outfit = 'outfit-boxer' where id = auth.uid()$$, 'P0001', 'cosmetic_not_owned', 'cannot equip an unowned outfit');
+reset role;
+insert into public.user_unlocks (user_id, item_id)
+select '00000000-0000-4000-8000-0000000000c1', id from public.shop_items where code = 'outfit-boxer';
+set local role authenticated;
+select lives_ok($$update public.profiles set coach_outfit = 'outfit-boxer' where id = auth.uid()$$, 'owned outfit can be equipped');
+select lives_ok($$update public.profiles set name = 'Coach fan' where id = auth.uid()$$, 'other profile edits are unaffected');
 
 select * from finish();
 rollback;

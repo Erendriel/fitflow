@@ -26,7 +26,12 @@ const shopItemSchema = z.object({
 });
 export type ShopItem = z.infer<typeof shopItemSchema>;
 
-const coachSchema = z.object({ coach: z.enum(['bro', 'sis']), coach_band: z.string().nullable() });
+const coachSchema = z.object({
+  coach: z.enum(['bro', 'sis']),
+  coach_band: z.string().nullable(),
+  /** null = the free starter outfit. */
+  coach_outfit: z.string().nullable(),
+});
 export type CoachChoice = z.infer<typeof coachSchema>;
 
 /** Server error codes raised by purchase_item / profile updates (SQLSTATE P0001, code in message). */
@@ -114,7 +119,7 @@ export const economyRepository = {
     const { data } = await readThrough(db, `coach.${userId}`, coachSchema, async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('coach, coach_band')
+        .select('coach, coach_band, coach_outfit')
         .eq('id', userId)
         .single();
       if (error) throw error;

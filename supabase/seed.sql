@@ -367,7 +367,13 @@ insert into public.shop_items (id, code, kind, title, price, plan_id) values
 ('b0000000-0000-4000-8000-000000000002', 'band-coral', 'cosmetic', 'Coral Sweatband', 60, null),
 ('b0000000-0000-4000-8000-000000000003', 'band-sky', 'cosmetic', 'Sky Sweatband', 80, null),
 ('b0000000-0000-4000-8000-000000000004', 'band-violet', 'cosmetic', 'Violet Sweatband', 100, null),
-('b0000000-0000-4000-8000-000000000005', 'band-gold', 'cosmetic', 'Gold Sweatband', 120, null);
+('b0000000-0000-4000-8000-000000000005', 'band-gold', 'cosmetic', 'Gold Sweatband', 120, null),
+('b0000000-0000-4000-8000-000000000011', 'outfit-track-suit', 'cosmetic', 'Retro Track Suit', 150, null),
+('b0000000-0000-4000-8000-000000000012', 'outfit-runner', 'cosmetic', 'Race Day Runner', 150, null),
+('b0000000-0000-4000-8000-000000000013', 'outfit-yoga', 'cosmetic', 'Yoga Flow', 200, null),
+('b0000000-0000-4000-8000-000000000014', 'outfit-basketball', 'cosmetic', 'Court Ready', 250, null),
+('b0000000-0000-4000-8000-000000000015', 'outfit-boxer', 'cosmetic', 'Title Fight', 300, null),
+('b0000000-0000-4000-8000-000000000016', 'outfit-superhero', 'cosmetic', 'Super Coach', 400, null);
 
 insert into public.shop_items (id, code, kind, title, price, plan_id)
 select ('b0000000-0000-4000-8000-0000000001' || right(p.id::text, 2))::uuid,

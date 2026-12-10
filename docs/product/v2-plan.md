@@ -133,7 +133,8 @@ New users (no workouts yet) are `happy` for 3 days, then follow the rules. Each 
 - `shop_items` (kind: `streak_shield`, `program_unlock`, `cosmetic`), price in coins, active flag.
 - `workout_plans.coin_price` (null = free). Locked programs are visible with their price; `assign_plan` refuses a locked plan.
 - `purchase_item(item_id)` RPC: locks the user's ledger, checks balance, writes the debit and the unlock/shield row in one transaction; idempotent per request id.
-- Cosmetics in v2: 3-4 sweatband colors for the coach.
+- Cosmetics in v2 (coins only): 4 sweatband colors and 6 sporty outfits (track suit, runner, yoga, basketball, boxer, superhero) on top of the free starter outfit.
+- Later: premium cosmetics bought with real money (IAP), and a personal avatar per user built with the same rig.
 
 ### Notifications (local, `expo-notifications`)
 - Permission asked after the first completed workout, not at install.

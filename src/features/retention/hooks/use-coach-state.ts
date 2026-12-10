@@ -9,6 +9,7 @@ import { useCoachChoice, useShieldEvents } from './use-economy';
 export type CoachState = {
   coach: CoachId;
   band: string | null;
+  outfit: string | null;
   mood: Mood;
   line: string;
   streak: WeeklyStreak;
@@ -67,6 +68,7 @@ export function useCoachState(): { data: CoachState | undefined; isPending: bool
     data: {
       coach,
       band: choice.data?.coach_band ?? null,
+      outfit: choice.data?.coach_outfit ?? null,
       mood,
       line: pickLine(coach, mood, seed),
       streak,
