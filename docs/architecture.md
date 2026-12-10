@@ -1,6 +1,6 @@
-# FitFlow: architecture proposal (for review)
+# FitFlow: architecture
 
-Status: **proposed**, waiting for review before implementation. Date: 2026-12-09.
+Status: **accepted**. Proposed 2026-12-09, implemented through 2026-12-10. See §10 for where the build differs from this proposal.
 
 ## 1. Spec review: deviations and gaps
 
@@ -163,3 +163,20 @@ The Workouts tab has a segmented control: **My plan | Library**, so the library 
 - Phase 5 (the player) gets its own agent with review from me.
 - A QA agent writes the Maestro flows and the integration tests.
 - A Supabase agent owns the migrations, RLS and pgTAP tests.
+
+## 10. Implementation notes / deviations
+
+What was actually built, where it differs from or adds to the proposal above:
+
+- **Routes under `src/app/`** (§1 #1). Route groups `(auth)`, `(onboarding)`, `(app)/(tabs)`; the Workouts tab also hosts `change-plan`, and `profile/edit` lives inside the Profile tab stack. `reset-password` is a top-level route so the deep link works from any auth state.
+- **`plan_sessions` and `plan_session_exercises`** tables exist as proposed (§1 #2), with `unique (…, position)` constraints that double as the lookup indexes.
+- **`assign_plan(p_plan_id)` RPC** (not in the proposal): switches the active plan in one transaction, `security invoker` so RLS applies, idempotent when the plan is already active. See [ADR 0005](adr/0005-security-model.md).
+- **Outbox is scoped per user.** SQLite migration 4 adds `outbox.user_id`; only the signed-in user's rows are flushed. The persisted player also refuses to resume another user's session.
+- **Sessions are stored locally** in SQLite `workout_sessions` / `session_exercises` and are the source for history, stats, streaks and achievements. Server history is pulled once per launch (single page of up to 1000 rows).
+- **Read-through SQLite cache** (`cache` table, `readThrough()`): network first, Zod-validated, cached copy on failure. Used for the catalog, active plan, plan sessions, preferences and favorites. No `fetched_at`-based staleness policy beyond "refetch when online".
+- **Only sessions go through the outbox.** Favorites, preferences, plan assignment and achievement unlocks are online writes (favorites update optimistically and roll back on error).
+- **No calories in the MVP** (§1 #4): no estimate is shown, and onboarding does not ask for body weight.
+- **Encrypted session storage** (§1 #5): `expo-crypto` in SDK 58 provides AES-GCM, so `aes-js` was not needed. See [ADR 0004](adr/0004-encrypted-session-storage.md).
+- **Recommendation engine** (§5) adds a safety rule (never more than one level above the user), location rules for outdoors users, and `full_gym` implying dumbbells and bands. See [ADR 0003](adr/0003-deterministic-recommendation-engine.md).
+- **Player** (§3): the timer stores per-step pause time and catches up elapsed timed steps on foreground (`SYNC` event); `expo-keep-awake` keeps the screen on during an active workout; Android back asks for confirmation. See [ADR 0002](adr/0002-timestamp-based-workout-state-machine.md).
+- **Achievements** are recomputed from local session history (deterministic unlock dates) and the five codes are pinned by a `CHECK` constraint on `user_achievements.code`.
