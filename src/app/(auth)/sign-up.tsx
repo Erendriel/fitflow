@@ -46,6 +46,7 @@ export default function SignUpScreen() {
         control={control}
         name="name"
         label="Name"
+        testID="name-input"
         autoComplete="name"
         textContentType="name"
         returnKeyType="next"
@@ -57,6 +58,7 @@ export default function SignUpScreen() {
         control={control}
         name="email"
         label="Email"
+        testID="email-input"
         placeholder="you@example.com"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -71,6 +73,7 @@ export default function SignUpScreen() {
         control={control}
         name="password"
         label="Password"
+        testID="password-input"
         hint="At least 8 characters."
         secureTextEntry
         autoComplete="new-password"

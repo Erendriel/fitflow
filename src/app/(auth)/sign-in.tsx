@@ -31,6 +31,7 @@ export default function SignInScreen() {
         control={control}
         name="email"
         label="Email"
+        testID="email-input"
         placeholder="you@example.com"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -45,6 +46,7 @@ export default function SignInScreen() {
         control={control}
         name="password"
         label="Password"
+        testID="password-input"
         secureTextEntry
         autoComplete="current-password"
         textContentType="password"

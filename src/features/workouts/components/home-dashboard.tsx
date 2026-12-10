@@ -96,6 +96,7 @@ function NextWorkout({
       onPress={() => router.push({ pathname: '/plan-session/[id]', params: { id: session.id } })}
       accessibilityLabel={`${weekComplete ? 'Week complete. Go again' : 'Next workout'}: ${session.name}, ${sessionMeta(session)}`}
       accessibilityHint="Opens the workout"
+      testID="next-workout-card"
       style={styles.next}>
       <Text variant="caption" color="primary" style={styles.eyebrow}>
         {weekComplete ? 'Week complete · Go again' : `Next workout · Day ${session.position}`}

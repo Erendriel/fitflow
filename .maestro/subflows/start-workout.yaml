@@ -1,7 +1,8 @@
 # From Home: opens the next workout, starts it, and waits for the first set.
 appId: com.fitflow.app
 ---
-- tapOn: '(Next workout|Week complete\. Go again): .*'
+- tapOn:
+    id: "next-workout-card"
 - extendedWaitUntil:
     visible: "Start workout"
     timeout: 20000

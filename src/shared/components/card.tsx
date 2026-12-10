@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type AccessibilityProps, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type AccessibilityProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { colors, radius, spacing } from '@/shared/theme';
@@ -12,6 +19,7 @@ export type CardProps = AccessibilityProps & {
   children: ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 };
 
 export function Card({ children, onPress, style, ...a11y }: CardProps) {

@@ -3,9 +3,11 @@ appId: com.fitflow.app
 ---
 # 1. Profile
 - assertVisible: "Step 1 of 7"
-- tapOn: 'What should we call you\?' # Name input placeholder
+- tapOn:
+    id: "profile-name-input"
 - inputText: "E2E"
-- tapOn: "30" # Age input placeholder
+- tapOn:
+    id: "profile-age-input"
 - inputText: "30"
 - hideKeyboard
 - tapOn: "Continue"

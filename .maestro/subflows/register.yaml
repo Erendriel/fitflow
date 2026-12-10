@@ -7,15 +7,14 @@ appId: com.fitflow.app
 - evalScript: ${output.password = E2E_PASSWORD || 'fitflow-e2e-pass'}
 - tapOn: 'New here\? Create an account'
 - assertVisible: "Create your account"
-- tapOn: # label Text + input both match "Name"; the input comes second
-    text: "Name"
-    index: 1
+- tapOn:
+    id: "name-input"
 - inputText: "E2E Tester"
-- tapOn: "you@example.com" # placeholder (hint text) of the empty Email input
+- tapOn:
+    id: "email-input"
 - inputText: ${output.email}
-- tapOn: # label Text + input both match "Password"; the input comes second
-    text: "Password"
-    index: 1
+- tapOn:
+    id: "password-input"
 - inputText: ${output.password}
 - hideKeyboard
 - tapOn: "Create account"
