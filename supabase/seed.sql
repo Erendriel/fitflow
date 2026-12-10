@@ -375,6 +375,10 @@ insert into public.shop_items (id, code, kind, title, price, plan_id) values
 ('b0000000-0000-4000-8000-000000000015', 'outfit-boxer', 'cosmetic', 'Title Fight', 300, null),
 ('b0000000-0000-4000-8000-000000000016', 'outfit-superhero', 'cosmetic', 'Super Coach', 400, null);
 
+-- MVP: coaches wear only the starter kit, as drawn in the illustrations (band included). Outfits and
+-- sweatbands stay in the catalog, inactive, until art exists for them; buying one would change nothing visible.
+update public.shop_items set active = false where code like 'outfit-%' or code like 'band-%';
+
 insert into public.shop_items (id, code, kind, title, price, plan_id)
 select ('b0000000-0000-4000-8000-0000000001' || right(p.id::text, 2))::uuid,
        'program-' || right(p.id::text, 2), 'program_unlock', 'Unlock ' || p.name, p.coin_price, p.id
