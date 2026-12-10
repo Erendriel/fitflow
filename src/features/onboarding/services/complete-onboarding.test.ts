@@ -15,6 +15,8 @@ const values: OnboardingValues = {
   goal: 'build_muscle',
   level: 'intermediate',
   daysPerWeek: 4,
+  trainingDays: [1, 2, 4, 5],
+  coach: 'sis',
   sessionMinutes: 30,
   location: 'home',
   equipment: ['dumbbells'],
@@ -27,6 +29,7 @@ function fakeDeps(failAssignOnce = false) {
     calls,
     deps: {
       saveProfile: async () => void calls.push('profile'),
+      saveCoach: async (coach: string) => void calls.push(`coach:${coach}`),
       listPlans: async () => (calls.push('plans'), plans),
       assignPlan: async (id: string) => {
         if (failAssignOnce && !failed) {
@@ -45,7 +48,7 @@ test('saves profile, assigns the recommended plan, then marks onboarded last', a
   const r = await completeOnboarding(values, deps);
   expect(r.recommendation).toMatchObject({ planId: P.dumbbellHome, reason: 'exact' });
   expect(r.plan.id).toBe(P.dumbbellHome);
-  expect(calls).toEqual(['profile', 'plans', `assign:${P.dumbbellHome}`, 'preferences']);
+  expect(calls).toEqual(['profile', 'coach:sis', 'plans', `assign:${P.dumbbellHome}`, 'preferences']);
 });
 
 test('a failure before the end never marks onboarded, and a retry assigns the same plan', async () => {

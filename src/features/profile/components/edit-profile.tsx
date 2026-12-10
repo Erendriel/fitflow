@@ -1,11 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { PreferenceInput, preferenceCopy } from '@/features/onboarding/components/preference-input';
 import { ProfileFields, useProfileForm } from '@/features/onboarding/components/profile-fields';
+import { trainingDaysCopy, WeekdayPicker } from '@/features/onboarding/components/weekday-picker';
 import { preferencesSchema, type Draft, type PreferenceField, type Preferences } from '@/features/onboarding/schemas';
+import { defaultTrainingDays } from '@/features/retention';
 import { useActivePlan, useAssignPlan } from '@/features/workouts/hooks/use-plans';
 import type { Profile } from '@/infrastructure/repositories/profile-repository';
 import { Button, ErrorState, SectionHeader, Skeleton, Text } from '@/shared/components';
@@ -16,6 +18,8 @@ import { usePreferences, useProfile, useRecommendFor, useSaveProfile } from '../
 
 const fields: PreferenceField[] = ['goal', 'level', 'daysPerWeek', 'sessionMinutes', 'location', 'equipment'];
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+// Training days don't change which plan fits, so they never trigger the "Update your plan?" prompt.
+const planInputs = (p: Preferences | null) => p && { ...p, trainingDays: undefined };
 
 export function EditProfile() {
   const profile = useProfile();
@@ -45,7 +49,7 @@ export function EditProfile() {
 
 function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferences | null }) {
   const form = useProfileForm(profile);
-  const [draft, setDraft] = useState<Draft>(prefs ?? { equipment: [] });
+  const [draft, setDraft] = useState<Draft>(prefs ? { ...prefs, trainingDays: prefs.trainingDays ?? undefined } : { equipment: [] });
   const save = useSaveProfile();
   const recommendFor = useRecommendFor();
   const assign = useAssignPlan();
@@ -87,7 +91,7 @@ function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferen
         { ...values, prefs: next },
         {
           onSuccess: () => {
-            if (sameJson(prefs, next)) return router.back();
+            if (sameJson(planInputs(prefs), planInputs(next))) return router.back();
             Alert.alert('Update your plan?', 'Your preferences changed. Want us to look for a plan that fits them better?', [
               { text: 'Not now', style: 'cancel', onPress: () => router.back() },
               { text: 'Find a plan', onPress: () => offerSwitch(next) },
@@ -107,13 +111,29 @@ function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferen
         <ProfileFields control={form.control} />
       </View>
       {fields.map((field) => (
-        <View key={field} style={styles.section}>
-          <View>
-            <SectionHeader title={preferenceCopy[field].title} />
-            <Text variant="caption">{preferenceCopy[field].subtitle}</Text>
+        <Fragment key={field}>
+          <View style={styles.section}>
+            <View>
+              <SectionHeader title={preferenceCopy[field].title} />
+              <Text variant="caption">{preferenceCopy[field].subtitle}</Text>
+            </View>
+            <PreferenceInput field={field} draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
           </View>
-          <PreferenceInput field={field} draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
-        </View>
+          {field === 'daysPerWeek' && draft.daysPerWeek != null && (
+            <View style={styles.section}>
+              <View>
+                <SectionHeader title={trainingDaysCopy.title} />
+                <Text variant="caption">{trainingDaysCopy.subtitle}</Text>
+              </View>
+              {/* null = never picked: show (and on change, edit) the default spread. */}
+              <WeekdayPicker
+                value={draft.trainingDays ?? defaultTrainingDays(draft.daysPerWeek)}
+                count={draft.daysPerWeek}
+                onChange={(trainingDays) => setDraft((d) => ({ ...d, trainingDays }))}
+              />
+            </View>
+          )}
+        </Fragment>
       ))}
       <Button title="Save" size="lg" loading={busy} disabled={!parsedPrefs.success} onPress={submit} />
     </Screen>

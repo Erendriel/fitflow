@@ -1,3 +1,5 @@
+import { defaultTrainingDays } from '@/features/retention';
+
 import {
   dayOptions,
   equipmentOptions,
@@ -86,7 +88,10 @@ export function PreferenceInput({ field, draft, onChange }: Props) {
         <NumberPicker
           options={dayOptions}
           value={draft.daysPerWeek}
-          onChange={(daysPerWeek) => onChange({ daysPerWeek })}
+          // A new weekly goal resets the picked weekdays to its default spread.
+          onChange={(daysPerWeek) =>
+            daysPerWeek !== draft.daysPerWeek && onChange({ daysPerWeek, trainingDays: defaultTrainingDays(daysPerWeek) })
+          }
           describe={(n) => `${n} ${n === 1 ? 'day' : 'days'} a week`}
         />
       );

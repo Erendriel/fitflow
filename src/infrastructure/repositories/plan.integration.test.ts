@@ -68,6 +68,7 @@ const values = {
   sessionMinutes: 30,
   location: 'home',
   equipment: ['dumbbells'],
+  coach: 'sis',
 } as const;
 
 describeIfDb('plans against Supabase', () => {
@@ -78,6 +79,7 @@ describeIfDb('plans against Supabase', () => {
     const db = memoryDb();
     const deps = {
       saveProfile: (p: { name: string; age: number }) => profileRepository.update(userId, p),
+      saveCoach: async () => {}, // the coach column is covered by the economy tests
       listPlans: () => planRepository.listPlans(db),
       assignPlan: planRepository.assignPlan,
       savePreferences: (p: Parameters<typeof preferencesRepository.save>[1], at: Date) =>
@@ -85,8 +87,8 @@ describeIfDb('plans against Supabase', () => {
     };
 
     expect(await profileRepository.isOnboarded(userId)).toBe(false);
-    const first = await completeOnboarding({ ...values, equipment: [...values.equipment] }, deps);
-    const again = await completeOnboarding({ ...values, equipment: [...values.equipment] }, deps); // double tap / retry
+    const first = await completeOnboarding({ ...values, equipment: [...values.equipment], trainingDays: [1, 2, 4, 5] }, deps);
+    const again = await completeOnboarding({ ...values, equipment: [...values.equipment], trainingDays: [1, 2, 4, 5] }, deps); // double tap / retry
 
     expect(again.recommendation.planId).toBe(first.recommendation.planId);
     expect(first.plan.name).toBe('Dumbbell Strength at Home');

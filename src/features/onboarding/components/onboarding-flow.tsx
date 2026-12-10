@@ -3,6 +3,7 @@ import { Alert, BackHandler, StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 
 import { useSignOut } from '@/features/auth/hooks/use-auth-actions';
+import { CoachPicker } from '@/features/coach';
 import { Button, IconButton, Text } from '@/shared/components';
 import { Screen } from '@/shared/layouts';
 import { minTouch, motion, spacing } from '@/shared/theme';
@@ -15,8 +16,13 @@ import { PlanReveal } from './plan-reveal';
 import { preferenceCopy, PreferenceInput } from './preference-input';
 import { ProfileFields, useProfileForm } from './profile-fields';
 import { StepProgress } from './step-progress';
+import { trainingDaysCopy, WeekdayPicker } from './weekday-picker';
 
-const profileCopy = { title: 'First, a little about you', subtitle: "We'll use your name around the app." };
+const stepCopy = {
+  profile: { title: 'First, a little about you', subtitle: "We'll use your name around the app." },
+  coach: { title: 'Choose your coach', subtitle: 'They cheer you on, nag a little and demo every move. You can switch later.' },
+  trainingDays: trainingDaysCopy,
+};
 
 export function OnboardingFlow() {
   const { stepIndex, draft, update, goTo } = useOnboardingDraft();
@@ -76,7 +82,7 @@ export function OnboardingFlow() {
     return <BuildingPlan error={complete.error} onRetry={finish} onBack={complete.reset} />;
   }
 
-  const copy = step === 'profile' ? profileCopy : preferenceCopy[step];
+  const copy = step === 'profile' || step === 'coach' || step === 'trainingDays' ? stepCopy[step] : preferenceCopy[step];
   const entering = reducedMotion ? undefined : (direction > 0 ? FadeInRight : FadeInLeft).duration(motion.base);
 
   return (
@@ -104,6 +110,14 @@ export function OnboardingFlow() {
         </View>
         {step === 'profile' ? (
           <ProfileFields control={form.control} onSubmitEditing={next} autoFocus={!draft.name} />
+        ) : step === 'coach' ? (
+          <CoachPicker value={draft.coach ?? null} onChange={(coach) => update({ coach })} />
+        ) : step === 'trainingDays' ? (
+          <WeekdayPicker
+            value={draft.trainingDays ?? []}
+            count={draft.daysPerWeek ?? 0}
+            onChange={(trainingDays) => update({ trainingDays })}
+          />
         ) : (
           <PreferenceInput field={step} draft={draft} onChange={update} />
         )}

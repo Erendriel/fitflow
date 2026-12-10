@@ -2,7 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import { onboardedQueryKey } from '@/features/auth/hooks/use-auth-gate';
+import { economyKeys } from '@/features/retention/hooks/use-economy';
 import { planKeys, useUserId } from '@/features/workouts/hooks/use-plans';
+import { economyRepository } from '@/infrastructure/repositories/economy-repository';
 import { planRepository } from '@/infrastructure/repositories/plan-repository';
 import { preferencesRepository } from '@/infrastructure/repositories/preferences-repository';
 import { profileRepository } from '@/infrastructure/repositories/profile-repository';
@@ -25,6 +27,7 @@ export function useCompleteOnboarding() {
       const [result] = await Promise.all([
         completeOnboarding(values, {
           saveProfile: (p) => profileRepository.update(userId, p),
+          saveCoach: (coach) => economyRepository.setCoach(userId, { coach }),
           listPlans: () => planRepository.listPlans(db),
           assignPlan: planRepository.assignPlan,
           savePreferences: (prefs, at) => preferencesRepository.save(userId, prefs, at),
@@ -37,6 +40,7 @@ export function useCompleteOnboarding() {
       await profileRepository.markOnboarded(userId);
       resetDraft();
       void queryClient.invalidateQueries({ queryKey: planKeys.active(userId) });
+      void queryClient.invalidateQueries({ queryKey: economyKeys.coach(userId) });
     },
   });
 

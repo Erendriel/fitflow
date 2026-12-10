@@ -9,6 +9,7 @@ export type PlanLike = Omit<PlanCandidate, 'sessionsPerWeek' | 'avgMinutes'> & {
 
 export type CompletionDeps<P extends PlanLike> = {
   saveProfile: (p: { name: string; age: number }) => Promise<void>;
+  saveCoach: (coach: OnboardingValues['coach']) => Promise<void>;
   listPlans: () => Promise<P[]>;
   assignPlan: (planId: string) => Promise<void>;
   /** Saves preferences with onboarded_at, the flag the auth gate reads. */
@@ -36,8 +37,9 @@ export async function completeOnboarding<P extends PlanLike>(
   deps: CompletionDeps<P>,
   now = new Date(),
 ): Promise<{ plan: P; recommendation: Recommendation }> {
-  const { name, age, ...prefs } = values;
+  const { name, age, coach, ...prefs } = values;
   await deps.saveProfile({ name, age });
+  await deps.saveCoach(coach);
   const plans = await deps.listPlans();
   const recommendation = recommend(prefs, plans.map(toCandidate));
   await deps.assignPlan(recommendation.planId);

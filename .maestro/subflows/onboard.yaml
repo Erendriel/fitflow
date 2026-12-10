@@ -1,8 +1,8 @@
-# From onboarding step 1: answers all 7 steps, waits for the plan reveal and opens Home.
+# From onboarding step 1: answers all 9 steps, waits for the plan reveal and opens Home.
 appId: com.fitflow.app
 ---
 # 1. Profile
-- assertVisible: "Step 1 of 7"
+- assertVisible: "Step 1 of 9"
 - tapOn:
     id: "profile-name-input"
 - inputText: "E2E"
@@ -11,35 +11,43 @@ appId: com.fitflow.app
 - inputText: "30"
 - hideKeyboard
 - tapOn: "Continue"
-# 2. Goal
+# 2. Coach
+- assertVisible: "Choose your coach"
+- tapOn: "Gymsis"
+- tapOn: "Continue"
+# 3. Goal
 - assertVisible: 'What''s your main goal\?'
 - tapOn: "General fitness"
 - scrollUntilVisible:
     element: "Continue"
 - tapOn: "Continue"
-# 3. Level
+# 4. Level
 - assertVisible: 'How experienced are you\?'
 - tapOn: "Beginner"
 - scrollUntilVisible:
     element: "Continue"
 - tapOn: "Continue"
-# 4. Days per week
+# 5. Days per week
 - assertVisible: 'How many days a week\?'
 - tapOn: "3 days a week"
 - tapOn: "Continue"
-# 5. Session length
+# 6. Training days: preselected Mon, Wed, Fri for 3 days a week
+- assertVisible: 'Which days will you train\?'
+- assertVisible: "3 of 3 days picked"
+- tapOn: "Continue"
+# 7. Session length
 - assertVisible: 'How long per session\?'
 - tapOn: "30 minutes"
 - tapOn: "Continue"
-# 6. Location
+# 8. Location
 - assertVisible: 'Where will you train\?'
 - tapOn: "Home"
 - scrollUntilVisible:
     element: "Continue"
 - tapOn: "Continue"
-# 7. Equipment
+# 9. Equipment
 - assertVisible: 'What equipment do you have\?'
-- assertVisible: "Step 7 of 7"
+- assertVisible: "Step 9 of 9"
 - tapOn: "No equipment"
 - scrollUntilVisible:
     element: "Build my plan"

@@ -10,6 +10,8 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="plan-session/[id]" options={{ title: '' }} />
         <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
+        <Stack.Screen name="shop" options={{ title: 'Shop' }} />
+        <Stack.Screen name="coach" options={{ title: 'Your coach' }} />
         {/* The player owns the screen; leaving goes through its own cancel confirmation. */}
         <Stack.Screen
           name="player/[sessionId]"
