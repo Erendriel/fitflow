@@ -15,7 +15,7 @@ import Animated, {
 
 import type { CoachId } from '@/features/retention';
 import { Icon } from '@/shared/components';
-import { colors, hitSlop, minTouch, radius, spacing } from '@/shared/theme';
+import { colors, hitSlop, minTouch, radius } from '@/shared/theme';
 
 import { demoArtFor } from '../art/registry';
 import { COACHES } from '../coaches';
@@ -139,7 +139,8 @@ function IllustratedDemo({
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center' },
+  // Fills the card so the control sits in the card's corner, clear of the coach (faces can be low and right).
+  wrap: { alignSelf: 'stretch', flex: 1, alignItems: 'center', justifyContent: 'center' },
   control: {
     position: 'absolute',
     right: 0,
@@ -150,7 +151,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
-    margin: spacing.xs,
   },
   pressed: { opacity: 0.7 },
 });
