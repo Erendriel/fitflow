@@ -1,0 +1,10 @@
+export { CoachAvatar, type CoachAvatarProps } from './components/coach-avatar';
+export { CoachFace, type CoachFaceProps } from './components/coach-face';
+export { CoachFigure, type CoachFigureProps } from './components/coach-figure';
+export { CoachPicker, type CoachPickerProps } from './components/coach-picker';
+export { ExerciseDemo, type ExerciseDemoProps } from './components/exercise-demo';
+export { COACHES, coachLabel } from './coaches';
+export { OUTFITS, type BandId, type OutfitId } from './outfits';
+export { demoFor, DEMOS, idleDemo, type ExerciseDemo as ExerciseDemoData } from './poses';
+export { lerpPose, solve, STAND, type Pose } from './rig/skeleton';
+export { PHYSIQUES, physiqueFor, type Physique, type PhysiqueInput } from './services/physique';

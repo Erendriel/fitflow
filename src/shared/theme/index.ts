@@ -82,3 +82,58 @@ export const motion = {
 
 export const hitSlop = 8; // extra touch area so small icons still reach 44pt
 export const minTouch = 44;
+
+// Coach characters (src/features/coach). Flat fills, no outlines: shapes of one color merge into a silhouette.
+export const coachColors = {
+  ink: '#161A16', // face features
+  shine: '#FFFFFF', // eye highlights
+  blush: '#FF8F7A',
+  tongue: '#FF6F6F',
+  teeth: '#F5F7F2',
+  bone: '#EEE7D2',
+  boneShade: '#BDB49B',
+  shoe: '#EEF1EA',
+  sweat: '#7CC8FF',
+  steam: '#E3E7DF',
+  zzz: '#AEB9C9',
+  sparkle: colors.primary,
+  cobweb: '#C9CCC4',
+  flash: '#FFFFFF',
+  iron: '#7D857E', // dumbbells
+  // Sweatband cosmetics (shop codes). null/absent = the coach's default band.
+  bands: {
+    'band-coral': '#FF7468',
+    'band-sky': '#5CC8FF',
+    'band-violet': '#B08CFF',
+    'band-gold': '#FFC84A',
+  },
+  // Outfit cosmetics. Shade = far-side limbs in profile.
+  outfits: {
+    trackSuit: { top: '#E2574C', topShade: '#B8443A', bottom: '#E2574C', bottomShade: '#B8443A', stripe: '#F5F7F2' },
+    basketball: { top: '#3F7BFF', topShade: '#2F5FD0', bottom: '#3F7BFF', bottomShade: '#2F5FD0', accent: '#F5F7F2', socks: '#F5F7F2' },
+    runner: { top: '#FF5E8A', topShade: '#D44670', bottom: '#5C6A8F', bottomShade: '#46526F', accent: '#F5F7F2' },
+    boxer: { top: '#F4C34A', topShade: '#CC9E33', bottom: '#D94040', bottomShade: '#B03232', gloves: '#E53935', wraps: '#F5F7F2' },
+    yoga: { top: '#B5D4C1', topShade: '#93B39F', bottom: '#9A90C8', bottomShade: '#7C73A8' },
+    superhero: { top: '#3D6BFF', topShade: '#2D52C8', bottom: '#2D52C8', bottomShade: '#233F9C', accent: '#FFD23F', cape: '#E5383B' },
+  },
+  bro: {
+    skin: '#B97A56',
+    skinShade: '#9A6344',
+    hair: '#2A1D17',
+    band: '#FF7A45',
+    top: colors.primary,
+    topShade: '#9DC352',
+    bottom: '#4A5872',
+    bottomShade: '#38435A',
+  },
+  sis: {
+    skin: '#F0C29A',
+    skinShade: '#D4A27A',
+    hair: '#9A4426',
+    band: colors.primary,
+    top: '#A587FF',
+    topShade: '#8467E0',
+    bottom: '#4E5778',
+    bottomShade: '#3B4360',
+  },
+} as const;
