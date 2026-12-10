@@ -1,12 +1,8 @@
-import { Text } from '@/shared/components';
-import { Screen } from '@/shared/layouts';
+import { useLocalSearchParams } from 'expo-router';
 
-// Placeholder until Phase 5.
+import { WorkoutSummary } from '@/features/workout-player';
+
 export default function SummaryScreen() {
-  return (
-    <Screen>
-      <Text variant="title">Summary</Text>
-      <Text color="textMuted">Coming in Phase 5.</Text>
-    </Screen>
-  );
+  const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
+  return <WorkoutSummary sessionId={sessionId} />;
 }
