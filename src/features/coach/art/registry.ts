@@ -62,7 +62,7 @@ export function artFor(
   return dressed ?? get(`${coach}-physique-${body}`) ?? get(`${coach}-mood-${mood}`) ?? null;
 }
 
-/** Holds that reuse another demo's frame: a plank is the push-up's top position. */
+/** Holds without their own art reuse another demo's frame as a still: a plank is the push-up's top position. */
 const DEMO_STILLS: Readonly<Record<string, readonly [slug: string, frame: number]>> = {
   plank: ['push-up', 0],
 };
@@ -73,8 +73,9 @@ export function demoArtFor(
   slug: string,
   art: ArtRegistry = COACH_ART,
 ): readonly number[] | null {
-  const still = DEMO_STILLS[slug];
-  const frames = art[`${coach}-demo-${still ? still[0] : slug}`];
+  const own = art[`${coach}-demo-${slug}`];
+  const still = own === undefined ? DEMO_STILLS[slug] : undefined;
+  const frames = own ?? (still ? art[`${coach}-demo-${still[0]}`] : undefined);
   if (frames === undefined) return null;
   const list = Array.isArray(frames) ? frames : [frames as number];
   if (still) return list[still[1]] === undefined ? null : [list[still[1]]];

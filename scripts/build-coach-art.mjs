@@ -31,7 +31,21 @@ mkdirSync(outDir, { recursive: true });
 // Pass 1: parse names and trim every picture, grouped by key (versions, or the frames of a demo).
 const groups = new Map();
 const skipped = [];
-for (const file of readdirSync(srcDir).sort()) {
+// A demo frame may be borrowed from another demo (the plank starts where the push-up starts), so it is scaled
+// together with the rest of its own demo's frames.
+const BORROWED_FRAMES = { 'plank-1': 'push-up-1' };
+const files = readdirSync(srcDir);
+const sources = new Map(files.map((f) => [f, f]));
+for (const coach of ['bro', 'sis'])
+  for (const [frame, from] of Object.entries(BORROWED_FRAMES)) {
+    const demo = `${coach}-demo-${frame.replace(/-\d+$/, '')}-`;
+    const own = `${coach}-demo-${frame}.png`;
+    const lender = `${coach}-demo-${from}.png`;
+    if (!sources.has(own) && sources.has(lender) && files.some((f) => f.startsWith(demo)))
+      sources.set(own, lender);
+  }
+
+for (const file of [...sources.keys()].sort()) {
   const m = NAME.exec(file);
   if (!m) {
     skipped.push(file);
@@ -39,7 +53,7 @@ for (const file of readdirSync(srcDir).sort()) {
   }
   const [, coach, kind, version] = m;
   const key = `${coach}-${kind}`;
-  const { data, info } = await sharp(path.join(srcDir, file))
+  const { data, info } = await sharp(path.join(srcDir, sources.get(file)))
     .trim({ threshold: 1 })
     .toBuffer({ resolveWithObject: true });
   if (!groups.has(key)) groups.set(key, []);

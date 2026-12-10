@@ -67,6 +67,8 @@ describe('demoArtFor', () => {
   test('a single picture is one frame', () =>
     expect(demoArtFor('bro', 'bodyweight-squat', art)).toEqual([41]));
   test('plank is the push-up start frame', () => expect(demoArtFor('bro', 'plank', art)).toEqual([31]));
+  test('plank art of its own wins', () =>
+    expect(demoArtFor('bro', 'plank', { ...art, 'bro-demo-plank': [51, 52] })).toEqual([51, 52]));
   test('no art falls back', () => {
     expect(demoArtFor('sis', 'push-up', art)).toBeNull();
     expect(demoArtFor('bro', 'burpee', art)).toBeNull();

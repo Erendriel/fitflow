@@ -4,6 +4,10 @@ export const GENERATED_ART: Readonly<Record<string, number | readonly number[]>>
     require('../../../../assets/coach/bro-demo-bodyweight-squat-1.webp'),
     require('../../../../assets/coach/bro-demo-bodyweight-squat-2.webp'),
   ],
+  'bro-demo-plank': [
+    require('../../../../assets/coach/bro-demo-plank-1.webp'),
+    require('../../../../assets/coach/bro-demo-plank-2.webp'),
+  ],
   'bro-demo-push-up': [
     require('../../../../assets/coach/bro-demo-push-up-1.webp'),
     require('../../../../assets/coach/bro-demo-push-up-2.webp'),
@@ -59,6 +63,10 @@ export const GENERATED_ART: Readonly<Record<string, number | readonly number[]>>
   'sis-demo-bodyweight-squat': [
     require('../../../../assets/coach/sis-demo-bodyweight-squat-1.webp'),
     require('../../../../assets/coach/sis-demo-bodyweight-squat-2.webp'),
+  ],
+  'sis-demo-plank': [
+    require('../../../../assets/coach/sis-demo-plank-1.webp'),
+    require('../../../../assets/coach/sis-demo-plank-2.webp'),
   ],
   'sis-demo-push-up': [
     require('../../../../assets/coach/sis-demo-push-up-1.webp'),
