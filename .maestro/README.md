@@ -1,6 +1,6 @@
 # FitFlow E2E (Maestro)
 
-Black-box flows for the core journey. Selectors are visible text and accessibility labels (no testIDs).
+Black-box flows for the core journey. Selectors are visible text and accessibility labels, plus `testID`s on text inputs and the next-workout card.
 
 | Flow | What it checks |
 | --- | --- |
