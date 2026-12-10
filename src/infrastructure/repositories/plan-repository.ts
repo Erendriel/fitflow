@@ -87,7 +87,11 @@ export const planRepository = {
         .maybeSingle();
       if (error) throw error;
       if (!data) return null;
-      return { assignment_id: data.id, started_on: data.started_on, plan: data.plan && sortSessions(data.plan) };
+      return {
+        assignment_id: data.id,
+        started_on: data.started_on,
+        plan: data.plan && sortSessions(data.plan),
+      };
     });
     return data;
   },
@@ -111,17 +115,5 @@ export const planRepository = {
   async assignPlan(planId: string) {
     const { error } = await supabase.rpc('assign_plan', { p_plan_id: planId });
     if (error) throw error;
-  },
-
-  /** Completed workout sessions started at or after `since` (the start of the week). */
-  async completedSince(userId: string, since: Date) {
-    const { data, error } = await supabase
-      .from('workout_sessions')
-      .select('id, plan_session_id')
-      .eq('user_id', userId)
-      .eq('status', 'completed')
-      .gte('started_at', since.toISOString());
-    if (error) throw error;
-    return z.array(z.object({ id: z.string(), plan_session_id: z.string().nullable() })).parse(data);
   },
 };

@@ -1,16 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import { startOfIsoWeekDay, toLocalDay } from '@/core/dates';
+import { sessionRepository } from '@/infrastructure/repositories/session-repository';
+import { sessionsQueryKey } from '@/infrastructure/sync/session-sync';
+
 import { useSession } from '@/features/auth/session-provider';
 import { planRepository } from '@/infrastructure/repositories/plan-repository';
-
-import { startOfIsoWeek } from '../services/next-workout';
 
 export const planKeys = {
   all: ['plans'] as const,
   active: (userId: string) => ['plans', 'active', userId] as const,
   session: (id: string) => ['plans', 'session', id] as const,
-  week: (userId: string, weekStart: string) => ['workout-sessions', 'week', userId, weekStart] as const,
 };
 
 /**
@@ -24,7 +25,11 @@ export function useUserId() {
 export function useActivePlan() {
   const db = useSQLiteContext();
   const userId = useUserId();
-  return useQuery({ queryKey: planKeys.active(userId), queryFn: () => planRepository.getActivePlan(db, userId), enabled: !!userId });
+  return useQuery({
+    queryKey: planKeys.active(userId),
+    queryFn: () => planRepository.getActivePlan(db, userId),
+    enabled: !!userId,
+  });
 }
 
 export function usePlans() {
@@ -37,18 +42,26 @@ export function usePlanSession(id: string) {
   return useQuery({ queryKey: planKeys.session(id), queryFn: () => planRepository.getPlanSession(db, id) });
 }
 
-/** Completed workouts since Monday: drives "next workout" and the weekly target. */
+/**
+ * Completed workouts since Monday, from the sessions stored on this phone (works offline and
+ * includes workouts not synced yet). Shares the cache key the player invalidates after a save.
+ */
 export function useWeekSessions() {
+  const db = useSQLiteContext();
   const userId = useUserId();
-  const weekStart = startOfIsoWeek(new Date());
   return useQuery({
-    queryKey: planKeys.week(userId, weekStart.toISOString()),
-    queryFn: () => planRepository.completedSince(userId, weekStart),
+    queryKey: sessionsQueryKey(userId),
+    queryFn: () => sessionRepository.list(db, userId),
     enabled: !!userId,
-    select: (rows) => ({
-      count: rows.length,
-      planSessionIds: new Set(rows.flatMap((r) => (r.plan_session_id ? [r.plan_session_id] : []))),
-    }),
+    select: (sessions) => {
+      const monday = startOfIsoWeekDay(toLocalDay(new Date()));
+      // YYYY-MM-DD keys compare correctly as strings.
+      const week = sessions.filter((x) => x.status === 'completed' && toLocalDay(x.startedAt) >= monday);
+      return {
+        count: week.length,
+        planSessionIds: new Set(week.flatMap((x) => (x.planSessionId ? [x.planSessionId] : []))),
+      };
+    },
   });
 }
 

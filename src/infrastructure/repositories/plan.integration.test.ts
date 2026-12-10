@@ -33,8 +33,10 @@ jest.mock('expo-sqlite/kv-store', () => {
 function memoryDb(): CacheDb {
   const rows = new Map<string, { json: string; fetched_at: string }>();
   return {
-    runAsync: async (_sql, k, json, at) => void rows.set(String(k), { json: String(json), fetched_at: String(at) }),
-    getFirstAsync: async <T,>(_sql: string, k: string | number | null) => (rows.get(String(k)) ?? null) as T | null,
+    runAsync: async (_sql, k, json, at) =>
+      void rows.set(String(k), { json: String(json), fetched_at: String(at) }),
+    getFirstAsync: async <T>(_sql: string, k: string | number | null) =>
+      (rows.get(String(k)) ?? null) as T | null,
   };
 }
 
@@ -92,7 +94,10 @@ describeIfDb('plans against Supabase', () => {
     expect(assignments).toEqual([{ plan_id: first.plan.id, ended_on: null }]);
     expect(await profileRepository.isOnboarded(userId)).toBe(true);
     expect(await profileRepository.get(db, userId)).toEqual({ name: 'Plan Tester', age: 31 });
-    expect(await preferencesRepository.get(db, userId)).toMatchObject({ goal: 'build_muscle', daysPerWeek: 4 });
+    expect(await preferencesRepository.get(db, userId)).toMatchObject({
+      goal: 'build_muscle',
+      daysPerWeek: 4,
+    });
   });
 
   test('active plan loads with ordered sessions, serves from cache offline, and switches plans', async () => {
@@ -113,7 +118,9 @@ describeIfDb('plans against Supabase', () => {
 
     const session = await planRepository.getPlanSession(db, active!.plan.sessions[0].id);
     expect(session.exercises.length).toBeGreaterThan(0);
-    expect(session.exercises.map((e) => e.position)).toEqual([...session.exercises.map((e) => e.position)].sort((a, b) => a - b));
+    expect(session.exercises.map((e) => e.position)).toEqual(
+      [...session.exercises.map((e) => e.position)].sort((a, b) => a - b),
+    );
     expect(session.exercises[0].exercise.name).toEqual(expect.any(String));
 
     // Offline: every request fails, the cached copy is served.
@@ -122,7 +129,5 @@ describeIfDb('plans against Supabase', () => {
       throw new Error('offline');
     });
     expect((await planRepository.getActivePlan(db, userId))?.plan.id).toBe(plans[1].id);
-
-    expect(await planRepository.completedSince(userId, new Date(0)).catch((e: Error) => e.message)).toBe('offline');
   });
 });

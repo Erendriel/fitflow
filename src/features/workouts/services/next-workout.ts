@@ -1,11 +1,3 @@
-/** Monday 00:00 local time of the ISO week containing `d`. */
-export function startOfIsoWeek(d: Date): Date {
-  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const daysSinceMonday = (start.getDay() + 6) % 7; // getDay: Sunday = 0
-  start.setDate(start.getDate() - daysSinceMonday);
-  return start;
-}
-
 /**
  * The first session by position not completed this week. When all are done the week is
  * complete and the plan starts over, so the first session is suggested again.
