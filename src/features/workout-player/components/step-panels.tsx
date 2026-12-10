@@ -1,9 +1,11 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { demoFor, ExerciseDemo } from '@/features/coach';
 import { useExercise } from '@/features/exercises';
 import { ExerciseImage } from '@/features/exercises/components/exercise-image';
+import { useCoachChoice } from '@/features/retention/hooks/use-economy';
 import { Text } from '@/shared/components';
-import { radius, spacing } from '@/shared/theme';
+import { colors, radius, spacing } from '@/shared/theme';
 
 import type { PrescribedExercise, RestStep, WorkStep } from '../services/steps';
 
@@ -12,6 +14,7 @@ import { ExerciseInstructions } from './exercise-instructions';
 import { RepStepper } from './rep-stepper';
 
 const RING = 240;
+const DEMO_SIZE = 200;
 const URGENT_MS = 3_000;
 
 /** Catalog photo when available, category glyph otherwise (also offline without the catalog). */
@@ -48,9 +51,18 @@ export function WorkPanel({
   onRepsChange: (reps: number) => void;
 }) {
   const catalog = useExercise(exercise.exerciseId).data;
+  const coach = useCoachChoice().data?.coach ?? 'bro';
+  const slug = catalog && demoFor(catalog.slug) ? catalog.slug : null;
   return (
     <View style={styles.panel}>
-      {remainingMs === null && <Photo exerciseId={exercise.exerciseId} iconSize={56} style={styles.hero} />}
+      {remainingMs === null &&
+        (slug ? (
+          <View style={[styles.hero, styles.demo]}>
+            <ExerciseDemo slug={slug} coach={coach} size={DEMO_SIZE} />
+          </View>
+        ) : (
+          <Photo exerciseId={exercise.exerciseId} iconSize={56} style={styles.hero} />
+        ))}
       <View style={styles.titles}>
         <Text variant="caption" accessibilityRole="header">
           Set {step.set} of {step.totalSets}
@@ -129,6 +141,7 @@ export function RestPanel({
 const styles = StyleSheet.create({
   panel: { gap: spacing.xl },
   hero: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg },
+  demo: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: spacing.sm },
   titles: { gap: spacing.xs },
   center: { alignItems: 'center' },
   next: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

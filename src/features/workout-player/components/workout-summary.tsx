@@ -3,7 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExercises } from '@/features/exercises';
+import { useAskForRemindersAfterWorkout } from '@/features/notifications';
 import { SummaryProgress } from '@/features/progress';
+import { SessionReward } from '@/features/retention/components/session-reward';
 import { formatDuration } from '@/features/workouts/services/format';
 import { Badge, Button, EmptyState, ErrorState, Skeleton, StatTile, Text } from '@/shared/components';
 import { Screen } from '@/shared/layouts';
@@ -18,6 +20,7 @@ export function WorkoutSummary({ sessionId }: { sessionId: string }) {
   const summary = useSessionSummary(sessionId);
   const catalog = useExercises().data?.data;
   const insets = useSafeAreaInsets();
+  useAskForRemindersAfterWorkout(summary.data?.session?.status === 'completed');
 
   if (summary.isPending) {
     return (
@@ -67,6 +70,8 @@ export function WorkoutSummary({ sessionId }: { sessionId: string }) {
           <StatTile label="Active time" value={formatDuration(session.activeSeconds)} />
           <StatTile label="Exercises" value={`${done}/${total}`} />
         </View>
+
+        <SessionReward session={session} exercises={exercises} />
 
         <SummaryProgress sessionId={sessionId} />
 

@@ -15,6 +15,7 @@ jest.mock('expo-haptics', () => ({
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('@/features/exercises', () => ({ useExercise: () => ({ data: null }) }));
+jest.mock('@/features/retention/hooks/use-economy', () => ({ useCoachChoice: () => ({ data: undefined }) }));
 jest.mock('@/features/exercises/components/exercise-image', () => ({ ExerciseImage: () => null }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual('react-native');

@@ -2,7 +2,9 @@ import { router } from 'expo-router';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { labels } from '@/features/onboarding/schemas';
+import { useCoachReminders } from '@/features/notifications';
 import { useProfile } from '@/features/profile/hooks/use-profile';
+import { CoachCard } from '@/features/retention/components/coach-card';
 import type { ActivePlan } from '@/infrastructure/repositories/plan-repository';
 import {
   Button,
@@ -10,7 +12,6 @@ import {
   EmptyState,
   ErrorState,
   Icon,
-  ProgressRing,
   Skeleton,
   Text,
 } from '@/shared/components';
@@ -29,6 +30,7 @@ export function HomeDashboard() {
   const profile = useProfile();
   const active = useActivePlan();
   const week = useWeekSessions();
+  useCoachReminders(); // app open (Home is the first signed-in screen) and after every saved workout
   const refresh = () => void Promise.all([active.refetch(), week.refetch(), profile.refetch()]);
 
   return (
@@ -45,6 +47,8 @@ export function HomeDashboard() {
           {greeting(new Date().getHours(), profile.data?.name)}
         </Text>
       </View>
+
+      <CoachCard />
 
       <ResumeWorkoutCard />
 
@@ -70,7 +74,6 @@ export function HomeDashboard() {
             </View>
           )}
           <NextWorkout active={active.data} done={week.data?.planSessionIds} loading={week.isPending} />
-          <WeeklyTarget target={active.data.plan.sessions_per_week} count={week.data?.count} />
           <PlanCard active={active.data} />
         </>
       )}
@@ -114,31 +117,6 @@ function NextWorkout({
   );
 }
 
-function WeeklyTarget({ target, count }: { target: number; count?: number }) {
-  const value = count ?? 0;
-  return (
-    <Card style={styles.weekly}>
-      <ProgressRing
-        progress={target ? value / target : 0}
-        size={64}
-        strokeWidth={6}
-        accessibilityLabel={`${value} of ${target} workouts this week`}>
-        <Text variant="label">
-          {value}/{target}
-        </Text>
-      </ProgressRing>
-      <View style={styles.flex}>
-        <Text variant="subheading">Weekly target</Text>
-        <Text variant="caption">
-          {value >= target
-            ? 'Target hit. Anything more is a bonus.'
-            : `${target - value} more to hit your ${target} this week.`}
-        </Text>
-      </View>
-    </Card>
-  );
-}
-
 function PlanCard({ active }: { active: ActivePlan }) {
   const { plan } = active;
   return (
@@ -163,7 +141,6 @@ function HomeSkeleton() {
   return (
     <View style={styles.content}>
       <Skeleton height={148} radius={radius.md} />
-      <Skeleton height={96} radius={radius.md} />
       <Skeleton height={80} radius={radius.md} />
     </View>
   );
@@ -187,6 +164,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  weekly: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   plan: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

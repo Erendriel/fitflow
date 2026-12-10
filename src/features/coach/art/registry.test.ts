@@ -1,0 +1,34 @@
+import { artFor, type ArtQuery, type ArtRegistry } from './registry';
+
+const art: ArtRegistry = {
+  'bro-grave': 1,
+  'bro-mood-happy': 2,
+  'bro-outfit-boxer': 3,
+  'bro-physique-buff': 4,
+  'bro-physique-lean': 5,
+  'bro-outfit-starter': 6,
+};
+const q = (p: Partial<ArtQuery>): ArtQuery => ({ coach: 'bro', mood: 'happy', variant: 'full', ...p });
+
+describe('artFor', () => {
+  it.each<[string, Partial<ArtQuery>, unknown]>([
+    ['gone is the grave (full)', { mood: 'gone', physique: null }, 1],
+    ['gone is the grave (bust)', { mood: 'gone', variant: 'bust' }, 1],
+    ['bust uses the mood picture', { variant: 'bust' }, 2],
+    ['bust without that mood falls back', { variant: 'bust', mood: 'angry' }, null],
+    ['fit wears the outfit', { physique: 'fit', outfit: 'boxer' }, 3],
+    ['buff wears the outfit', { physique: 'buff', outfit: 'boxer' }, 3],
+    ['null outfit is the starter kit', { physique: 'fit', outfit: null }, 6],
+    ['buff without outfit art uses physique-buff', { physique: 'buff', outfit: 'yoga' }, 4],
+    ['fit without outfit or physique art falls back', { physique: 'fit', outfit: 'yoga' }, null],
+    ['lean ignores the outfit', { physique: 'lean', outfit: 'boxer' }, 5],
+    ['missing physique art falls back', { physique: 'skeleton' }, null],
+    ['the other coach has no art', { coach: 'sis', physique: 'buff', outfit: 'boxer' }, null],
+  ])('%s', (_name, query, expected) => {
+    expect(artFor(q(query), art)).toBe(expected);
+  });
+
+  it('is empty until PNGs are added', () => {
+    expect(artFor(q({ physique: 'fit' }))).toBeNull();
+  });
+});

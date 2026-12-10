@@ -3,6 +3,8 @@ import { router, Stack } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet, View } from 'react-native';
 
+import { demoFor, ExerciseDemo } from '@/features/coach';
+import { useCoachChoice } from '@/features/retention/hooks/use-economy';
 import { Badge, Button, EmptyState, ErrorState, SectionHeader, Skeleton, StatTile, Text } from '@/shared/components';
 import { Screen } from '@/shared/layouts';
 import { colors, radius, spacing } from '@/shared/theme';
@@ -44,6 +46,7 @@ export function ExerciseDetail({ id }: { id: string }) {
 }
 
 function DetailContent({ exercise }: { exercise: Exercise }) {
+  const coach = useCoachChoice().data?.coach ?? 'bro';
   const target =
     exercise.default_reps != null
       ? { label: 'Default reps', value: exercise.default_reps, unit: 'reps' }
@@ -52,7 +55,13 @@ function DetailContent({ exercise }: { exercise: Exercise }) {
   return (
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ headerRight: () => <FavoriteButton exerciseId={exercise.id} /> }} />
-      <ExerciseImage exercise={exercise} iconSize={56} style={styles.hero} />
+      {demoFor(exercise.slug) ? (
+        <View style={[styles.hero, styles.demo]}>
+          <ExerciseDemo slug={exercise.slug} coach={coach} size={DEMO_SIZE} />
+        </View>
+      ) : (
+        <ExerciseImage exercise={exercise} iconSize={56} style={styles.hero} />
+      )}
 
       <View style={styles.titleBlock}>
         <Text variant="title" accessibilityRole="header">
@@ -144,9 +153,11 @@ function DetailSkeleton() {
 }
 
 const STEP_SIZE = 24;
+const DEMO_SIZE = 220;
 
 const styles = StyleSheet.create({
   hero: { width: '100%', height: undefined, aspectRatio: 4 / 3, borderRadius: radius.md },
+  demo: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: spacing.sm },
   titleBlock: { gap: spacing.md },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   section: { gap: spacing.md, marginTop: spacing.sm },
