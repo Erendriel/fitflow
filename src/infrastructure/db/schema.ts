@@ -16,6 +16,14 @@ const MIGRATIONS: string[] = [
     last_error TEXT
   );
   `,
+  // Read-through cache for server data (catalog, active plan) so it works offline.
+  `
+  CREATE TABLE cache (
+    key TEXT PRIMARY KEY NOT NULL,
+    json TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase) {
