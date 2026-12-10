@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { COACHES } from '@/features/coach';
+import { CoachArt, COACHES } from '@/features/coach';
 import { sendTestReminder } from '@/features/notifications';
 import { pickLine } from '@/features/retention';
 import { useCoachChoice } from '@/features/retention/hooks/use-economy';
@@ -52,6 +52,17 @@ export function DevTools() {
             />
           ))}
         </View>
+        <View style={styles.previews}>
+          <CoachArt coach={coach} mood={preview?.mood ?? 'happy'} variant="bust" size={PREVIEW} />
+          <CoachArt
+            coach={coach}
+            mood={preview?.mood ?? 'happy'}
+            physique={preview ? preview.physique : 'fit'}
+            variant="full"
+            size={PREVIEW}
+          />
+        </View>
+        <Text variant="caption">Mood portrait · body (physique)</Text>
         <Button title="See it on Home" variant="secondary" onPress={() => router.navigate('/')} />
         <Button
           title="Send test notification (10 s)"
@@ -64,7 +75,10 @@ export function DevTools() {
   );
 }
 
+const PREVIEW = 140;
+
 const styles = StyleSheet.create({
+  previews: { flexDirection: 'row', justifyContent: 'space-around' },
   card: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 });

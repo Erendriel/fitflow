@@ -1,7 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { CoachArt, COACHES } from '@/features/coach';
 import { Card, Icon, Skeleton, Text } from '@/shared/components';
@@ -41,13 +48,33 @@ function CoachCardContent({ state }: { state: CoachState }) {
           }}
           style={styles.figure}>
           <Animated.View style={bounceStyle}>
-            <CoachArt coach={coach} mood={mood} physique={physique} outfit={outfit} band={band} variant="full" size={FIGURE} />
+            <CoachArt
+              coach={coach}
+              mood={mood}
+              physique={physique}
+              outfit={outfit}
+              band={band}
+              variant="full"
+              size={FIGURE}
+            />
           </Animated.View>
         </Pressable>
         <View style={styles.bubble} accessibilityLiveRegion="polite">
-          <Text variant="caption" color="primary" style={styles.bold}>
-            {name}
-          </Text>
+          <View style={styles.speaker}>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <CoachArt
+                coach={coach}
+                mood={mood}
+                outfit={outfit}
+                band={band}
+                variant="bust"
+                size={PORTRAIT}
+              />
+            </View>
+            <Text variant="caption" color="primary" style={styles.bold}>
+              {name}
+            </Text>
+          </View>
           <Text>{line.text}</Text>
         </View>
       </View>
@@ -55,7 +82,10 @@ function CoachCardContent({ state }: { state: CoachState }) {
       <WeekDots count={weekCount} target={weekTarget} />
 
       <View style={styles.facts}>
-        <Fact icon={{ ios: 'flame.fill', android: 'local_fire_department' }} label={`${streak.current}-week streak`} />
+        <Fact
+          icon={{ ios: 'flame.fill', android: 'local_fire_department' }}
+          label={`${streak.current}-week streak`}
+        />
         <Fact
           icon={{ ios: 'shield.fill', android: 'shield' }}
           label={`${streak.shieldsHeld} ${streak.shieldsHeld === 1 ? 'shield' : 'shields'}`}
@@ -72,7 +102,10 @@ function useLineCycle({ coach, mood, line }: CoachState) {
   const [step, setStep] = useState(0);
   const lines = MOOD_LINES[coach][mood];
   const start = Math.max(0, lines.indexOf(line));
-  return { text: step === 0 ? line : lines[(start + step) % lines.length], next: () => setStep((s) => s + 1) };
+  return {
+    text: step === 0 ? line : lines[(start + step) % lines.length],
+    next: () => setStep((s) => s + 1),
+  };
 }
 
 function useBounce() {
@@ -80,7 +113,12 @@ function useBounce() {
   const scale = useSharedValue(1);
   const bounce = () => {
     if (reduced) return;
-    scale.set(withSequence(withTiming(1.1, { duration: motion.fast }), withSpring(1, { dampingRatio: 0.4, duration: motion.slow })));
+    scale.set(
+      withSequence(
+        withTiming(1.1, { duration: motion.fast }),
+        withSpring(1, { dampingRatio: 0.4, duration: motion.slow }),
+      ),
+    );
   };
   return { bounce, bounceStyle: useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] })) };
 }
@@ -113,7 +151,11 @@ function ComebackBanner({ needed, done, daysLeft }: NonNullable<CoachState['stre
   const left = Math.max(0, needed - done);
   return (
     <View style={styles.banner} accessibilityRole="summary">
-      <Icon name={{ ios: 'arrow.uturn.backward.circle.fill', android: 'restart_alt' }} size={22} color="onPrimary" />
+      <Icon
+        name={{ ios: 'arrow.uturn.backward.circle.fill', android: 'restart_alt' }}
+        size={22}
+        color="onPrimary"
+      />
       <View style={styles.flex}>
         <Text variant="label" color="onPrimary">
           Comeback Quest · {done}/{needed}
@@ -128,7 +170,11 @@ function ComebackBanner({ needed, done, daysLeft }: NonNullable<CoachState['stre
   );
 }
 
+// The body tells the physique (thin → skeleton); the face in the bubble tells the mood.
+const PORTRAIT = 48;
+
 const styles = StyleSheet.create({
+  speaker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   card: { gap: spacing.lg },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   figure: { minWidth: FIGURE, minHeight: FIGURE, alignItems: 'center', justifyContent: 'center' },

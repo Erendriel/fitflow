@@ -9,6 +9,7 @@ import { labels, type Preferences } from '@/features/onboarding/schemas';
 import { ReminderSettings } from '@/features/notifications';
 import { bandFromCode, LevelBar, outfitFromCode } from '@/features/rewards';
 import { defaultTrainingDays } from '@/features/retention';
+import { useCoachState } from '@/features/retention/hooks/use-coach-state';
 import { useCoachChoice, useWallet } from '@/features/retention/hooks/use-economy';
 import {
   Button,
@@ -101,6 +102,7 @@ export function ProfileOverview() {
 /** Coach (→ locker), level/XP and the shop with the balance. Cached data, so it also renders offline. */
 function RewardsSection() {
   const choice = useCoachChoice().data;
+  const mood = useCoachState().data?.mood ?? 'happy';
   const wallet = useWallet().data;
   const coach = choice?.coach ?? 'bro';
   return (
@@ -115,7 +117,7 @@ function RewardsSection() {
           <CoachArt
             variant="bust"
             coach={coach}
-            mood="happy"
+            mood={mood}
             outfit={outfitFromCode(choice?.coach_outfit)}
             band={bandFromCode(choice?.coach_band)}
             size={48}
