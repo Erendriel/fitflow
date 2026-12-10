@@ -1,33 +1,36 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(65);
+select plan(73);
 
--- Users: 1 awards/RLS, 2 claims, 3-7 streak cases, 8 shop. All have a weekly target of 2 (preferences, no plan).
+-- Users: 1 awards/RLS, 2 claims, 3-7 and 9-11 streak cases, 8 shop. All have a weekly target of 2 (preferences, no plan).
 insert into auth.users (id, email)
-select ('00000000-0000-4000-8000-00000000000' || i)::uuid, 'u' || i || '@test.local' from generate_series(1, 8) i;
+select ('00000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'u' || i || '@test.local' from generate_series(1, 11) i;
 insert into public.user_preferences (user_id, goal, level, days_per_week, session_minutes, location, equipment)
-select ('00000000-0000-4000-8000-00000000000' || i)::uuid, 'general_fitness', 'beginner', 2, 30, 'home', array['none']::public.equipment[]
-from generate_series(1, 8) i;
+select ('00000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'general_fitness', 'beginner', 2, 30, 'home', array['none']::public.equipment[]
+from generate_series(1, 11) i;
 
--- n completed 10-minute sessions for user u in the week `weeks_ago` before the current one (Tue, Wed, ...).
+-- n completed 10-minute sessions for user u in the week `weeks_ago` before the current one, all on its Monday
+-- right after midnight UTC (never in the future, whatever day the tests run).
 create function pg_temp.train(u int, weeks_ago int, n int) returns void language sql as $$
   insert into public.workout_sessions (user_id, status, started_at, ended_at, active_seconds)
-  select ('00000000-0000-4000-8000-00000000000' || u)::uuid, 'completed', t, t + interval '10 minutes', 600
-  from (select ((public.week_of(now()) - 7 * weeks_ago + d)::timestamp at time zone 'UTC') + interval '8 hours' as t
+  select ('00000000-0000-4000-8000-' || lpad(u::text, 12, '0'))::uuid, 'completed', t, t + interval '10 minutes', 600
+  from (select ((public.week_of(now()) - 7 * weeks_ago)::timestamp at time zone 'UTC') + d * interval '1 minute' as t
         from generate_series(1, n) d) x;
 $$;
 create function pg_temp.wk(weeks_ago int) returns date language sql as $$ select public.week_of(now()) - 7 * weeks_ago $$;
 
 -- ---------------------------------------------------------------- levels
-select is(public.level_for_xp(0), 0, 'level 0 at 0 XP');
-select is(public.level_for_xp(99), 0, 'level 0 at 99 XP');
-select is(public.level_for_xp(100), 1, 'level 1 at 100 XP');
-select is(public.level_for_xp(282), 1, 'level 1 at 282 XP');
-select is(public.level_for_xp(283), 2, 'level 2 at 283 XP (round(100*2^1.5))');
-select is(public.level_for_xp(520), 3, 'level 3 at 520 XP');
-select is(public.level_for_xp(3161), 9, 'level 9 at 3161 XP');
-select is(public.level_for_xp(3162), 10, 'level 10 at 3162 XP');
-select is(public.xp_for_level(5), 1118, 'level 5 needs 1118 XP');
+select is(public.level_for_xp(0), 1, 'level 1 at 0 XP');
+select is(public.level_for_xp(99), 1, 'level 1 at 99 XP');
+select is(public.level_for_xp(100), 2, 'level 2 at 100 XP');
+select is(public.level_for_xp(282), 2, 'level 2 at 282 XP');
+select is(public.level_for_xp(283), 3, 'level 3 at 283 XP (round(100*2^1.5))');
+select is(public.level_for_xp(520), 4, 'level 4 at 520 XP');
+select is(public.level_for_xp(800), 5, 'level 5 at 800 XP');
+select is(public.level_for_xp(2699), 9, 'level 9 at 2699 XP');
+select is(public.level_for_xp(2700), 10, 'level 10 at 2700 XP');
+select is(public.xp_for_level(1), 0, 'level 1 needs 0 XP');
+select is(public.xp_for_level(10), 2700, 'level 10 needs 2700 XP');
 
 -- ---------------------------------------------------------------- awards (user 1, all on 2026-11-03 UTC)
 set local role authenticated;
@@ -79,7 +82,7 @@ select is((select count(*)::int from public.coin_ledger where ref = '10000000-00
 
 select is((select coins from public.wallet()), 55, 'wallet: 5 x 10 coins + 5 bonus');
 select is((select xp from public.wallet()), 30 + 80 + 35 + 35 + 35, 'wallet: XP sum');
-select is((select level from public.wallet()), 1, 'wallet: level from XP (215 XP)');
+select is((select level from public.wallet()), 2, 'wallet: level from XP (215 XP)');
 select is((select next_level_xp from public.wallet()), 283, 'wallet: next level threshold');
 
 -- ---------------------------------------------------------------- RLS
@@ -129,6 +132,19 @@ select pg_temp.train(5, 3, 2), pg_temp.train(5, 1, 3);
 select pg_temp.train(6, 4, 2), pg_temp.train(6, 3, 2), pg_temp.train(6, 1, 2);
 -- user 7: hit, missed last week, comeback quest open this week
 select pg_temp.train(7, 2, 2);
+-- user 9 (rule 4, run 0): hit, missed (quest), quest failed with 0 workouts -> run 0; shield bought in that
+-- failed week; the next miss happens at run 0, so the shield is kept.
+select pg_temp.train(9, 4, 2);
+insert into public.streak_shield_events (user_id, week_start, kind) values ('00000000-0000-4000-8000-000000000009', pg_temp.wk(2), 'bought');
+-- user 10 (rule 5): hit, missed last week, current week has the plain target only (repair needs target + 1)
+select pg_temp.train(10, 2, 2), pg_temp.train(10, 0, 2);
+-- user 11 (rule 7): a server 'consumed' event spends the shield even though the week was hit;
+-- a shield bought in the missed week itself protects that week.
+select pg_temp.train(11, 4, 2), pg_temp.train(11, 2, 2), pg_temp.train(11, 1, 2);
+insert into public.streak_shield_events (user_id, week_start, kind) values
+  ('00000000-0000-4000-8000-000000000011', pg_temp.wk(2), 'bought'),
+  ('00000000-0000-4000-8000-000000000011', pg_temp.wk(3), 'bought'),
+  ('00000000-0000-4000-8000-000000000011', pg_temp.wk(2), 'consumed');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
@@ -152,6 +168,21 @@ select is((select streak from public.weekly_streak()), 1, 'failed comeback reset
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000007","role":"authenticated"}', true);
 select is((select row(streak, comeback_week)::text from public.weekly_streak()), format('(1,%s)', pg_temp.wk(1)), 'comeback quest open for last week');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select is((select row(streak, shields_held, comeback_week)::text from public.weekly_streak()), '(0,1,)', 'a miss at run 0 spends no shield and opens no quest');
+select is((select count(*)::int from public.streak_shield_events where kind = 'consumed'), 0, 'no consumption at run 0');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000010","role":"authenticated"}', true);
+select is((select row(streak, comeback_week)::text from public.weekly_streak()), format('(1,%s)', pg_temp.wk(1)), 'repair week at plain target: quest still open, run unchanged');
+reset role;
+select pg_temp.train(10, 0, 1);
+set local role authenticated;
+select is((select row(streak, comeback_week)::text from public.weekly_streak()), '(2,)', 'target + 1 in the current week repairs (+1)');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000011","role":"authenticated"}', true);
+select is((select row(streak, shields_held)::text from public.weekly_streak()), '(3,0)', 'consumed event on a hit week still spends a shield; same-week shield protects the miss');
+select is((select week_start from public.streak_shield_events where kind = 'consumed' and week_start <> pg_temp.wk(2)), pg_temp.wk(3), 'the week-3 miss consumed the shield bought that week');
 
 -- ---------------------------------------------------------------- shop (user 8)
 reset role;
