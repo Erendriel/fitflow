@@ -2,8 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Icon } from '@/shared/components';
-import { usePressScale } from '@/shared/components/use-press-scale';
+import { Icon, usePressScale } from '@/shared/components';
 import { hitSlop, minTouch } from '@/shared/theme';
 
 import { useFavorites, useToggleFavorite } from '../hooks/use-favorites';

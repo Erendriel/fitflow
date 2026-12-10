@@ -21,6 +21,8 @@ export type ScreenProps = {
   refreshControl?: ReactElement<RefreshControlProps>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   keyboard?: boolean;
+  /** 'automatic' under a native large-title header so the title collapses on scroll (iOS). */
+  contentInsetAdjustmentBehavior?: 'automatic' | 'never';
 };
 
 export function Screen({
@@ -31,6 +33,7 @@ export function Screen({
   refreshControl,
   contentContainerStyle,
   keyboard = false,
+  contentInsetAdjustmentBehavior,
 }: ScreenProps) {
   const content = [styles.content, padded && styles.padded, contentContainerStyle];
   const body = scroll ? (
@@ -38,6 +41,7 @@ export function Screen({
       style={styles.fill}
       contentContainerStyle={content}
       keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
       refreshControl={refreshControl}>
       {children}
     </ScrollView>

@@ -15,14 +15,16 @@ export type ChipProps = {
   selected?: boolean;
   onPress: () => void;
   icon?: IconName;
+  /** 'tab' inside a tablist (segmented control), 'radio'/'checkbox' inside choice groups. */
+  accessibilityRole?: 'button' | 'tab' | 'radio' | 'checkbox';
 };
 
-export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
+export function Chip({ label, selected = false, onPress, icon, accessibilityRole = 'button' }: ChipProps) {
   const { animatedStyle, onPressIn, onPressOut } = usePressScale();
   const fg = selected ? 'onPrimary' : 'text';
   return (
     <AnimatedPressable
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={() => {

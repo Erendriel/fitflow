@@ -33,7 +33,7 @@ export function ProfileOverview() {
   const error = profile.isError || prefs.isError;
 
   return (
-    <Screen edges={[]} contentContainerStyle={styles.content}>
+    <Screen edges={[]} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
       {loading ? (
         <View style={styles.content}>
           <Skeleton height={88} radius={radius.md} />

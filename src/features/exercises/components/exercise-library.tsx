@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { EmptyState, ErrorState, Skeleton } from '@/shared/components';
@@ -17,7 +17,8 @@ const NO_FAVORITES: ReadonlySet<string> = new Set();
  * Searchable, filterable exercise catalog. It is its own vertical scroll container
  * (a FlatList), so mount it as the screen body, not inside a ScrollView.
  */
-export function ExerciseLibrary() {
+/** `header` renders above the filters inside the list, so it scrolls with it (e.g. the screen's segment control). */
+export function ExerciseLibrary({ header }: { header?: ReactNode } = {}) {
   const [filters, setFilters] = useState(emptyFilters);
   const exercises = useExercises();
   const favorites = useFavorites().data ?? NO_FAVORITES;
@@ -35,12 +36,15 @@ export function ExerciseLibrary() {
         />
       )}
       ListHeaderComponent={
-        <ExerciseFilters
-          filters={filters}
-          onChange={setFilters}
-          resultCount={exercises.data ? results.length : null}
-          fromCache={exercises.data?.fromCache ?? false}
-        />
+        <View style={styles.header}>
+          {header}
+          <ExerciseFilters
+            filters={filters}
+            onChange={setFilters}
+            resultCount={exercises.data ? results.length : null}
+            fromCache={exercises.data?.fromCache ?? false}
+          />
+        </View>
       }
       ListEmptyComponent={
         exercises.isPending ? (
@@ -87,6 +91,7 @@ function LoadingList() {
 }
 
 const styles = StyleSheet.create({
+  header: { gap: spacing.lg },
   list: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, gap: spacing.md },
   skeletons: { gap: spacing.md },

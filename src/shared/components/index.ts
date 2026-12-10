@@ -12,4 +12,5 @@ export { SectionHeader, type SectionHeaderProps } from './section-header';
 export { Skeleton, type SkeletonProps } from './skeleton';
 export { StatTile, type StatTileProps } from './stat-tile';
 export { Text, type TextProps } from './text';
+export { usePressScale } from './use-press-scale';
 export { TextField, type TextFieldProps } from './text-field';

@@ -23,7 +23,7 @@ export function EditProfile() {
 
   if (profile.isPending || prefs.isPending) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} contentInsetAdjustmentBehavior="automatic">
         <Skeleton height={72} radius={radius.sm} />
         <Skeleton height={72} radius={radius.sm} />
         <Skeleton height={320} radius={radius.md} />

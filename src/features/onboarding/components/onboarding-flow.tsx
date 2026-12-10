@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { Alert, BackHandler, StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 
+import { useSignOut } from '@/features/auth/hooks/use-auth-actions';
 import { Button, IconButton, Text } from '@/shared/components';
 import { Screen } from '@/shared/layouts';
 import { minTouch, motion, spacing } from '@/shared/theme';
@@ -115,8 +116,29 @@ export function OnboardingFlow() {
         disabled={step !== 'profile' && !isStepValid(step, draft)}
         style={styles.footer}
       />
+      {stepIndex === 0 && <SignOutLink />}
     </Screen>
   );
+}
+
+/** Lets someone who signed in with the wrong account get out of onboarding. */
+function SignOutLink() {
+  const signOut = useSignOut();
+  const confirm = () =>
+    Alert.alert('Sign out?', 'Your answers so far will be cleared.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign out',
+        style: 'destructive',
+        onPress: () =>
+          signOut.mutate(undefined, {
+            // The draft holds this person's name and age: never leave it for the next account.
+            onSuccess: () => useOnboardingDraft.getState().reset(),
+            onError: () => Alert.alert("Couldn't sign out", 'Check your connection and try again.'),
+          }),
+      },
+    ]);
+  return <Button variant="ghost" title="Not you? Sign out" loading={signOut.isPending} onPress={confirm} />;
 }
 
 const styles = StyleSheet.create({

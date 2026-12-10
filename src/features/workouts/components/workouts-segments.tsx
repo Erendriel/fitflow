@@ -12,8 +12,8 @@ type Props = { value: WorkoutsSegment; onChange: (value: WorkoutsSegment) => voi
 export function WorkoutsSegments({ value, onChange }: Props) {
   return (
     <View style={styles.row} accessibilityRole="tablist">
-      <Chip label="My plan" selected={value === 'plan'} onPress={() => onChange('plan')} />
-      <Chip label="Library" selected={value === 'library'} onPress={() => onChange('library')} />
+      <Chip accessibilityRole="tab" label="My plan" selected={value === 'plan'} onPress={() => onChange('plan')} />
+      <Chip accessibilityRole="tab" label="Library" selected={value === 'library'} onPress={() => onChange('library')} />
     </View>
   );
 }
