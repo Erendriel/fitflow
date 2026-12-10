@@ -6,6 +6,7 @@ export {
   reminderPermission,
   requestReminderPermission,
   scheduleCoachReminders,
+  sendTestReminder,
   type ReminderPermission,
   type ReminderSettings as ReminderSettingsValue,
 } from './scheduler';

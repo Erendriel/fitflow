@@ -73,6 +73,21 @@ export function cancelCoachReminders(): Promise<void> {
   return next;
 }
 
+/** Development only: one notification in `seconds`, to check how reminders look. */
+export async function sendTestReminder(title: string, body: string, seconds = 10): Promise<boolean> {
+  if ((await reminderPermission()) !== 'granted' && (await requestReminderPermission()) !== 'granted')
+    return false;
+  await Notifications.scheduleNotificationAsync({
+    content: { title, body },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds,
+      channelId: CHANNEL_ID,
+    },
+  });
+  return true;
+}
+
 export function scheduleCoachReminders(
   input: Omit<ReminderInput, 'reminderTime'>,
   settings: ReminderSettings,

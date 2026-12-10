@@ -63,7 +63,9 @@ describe('scheduleCoachReminders', () => {
 
   it('uses the chosen reminder time', async () => {
     await scheduleCoachReminders(input, { enabled: true, reminderTime: '07:00' });
-    const times = N.scheduleNotificationAsync.mock.calls.map(([r]) => (r.trigger as { date: Date }).date.getHours());
+    const times = N.scheduleNotificationAsync.mock.calls.map(([r]) =>
+      (r.trigger as { date: Date }).date.getHours(),
+    );
     expect(times).not.toContain(7); // clamped out of quiet hours by the planner
     expect(N.scheduleNotificationAsync).toHaveBeenCalled();
   });

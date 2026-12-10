@@ -24,6 +24,7 @@ import { Screen } from '@/shared/layouts';
 import { colors, radius, spacing } from '@/shared/theme';
 
 import { usePreferences, useProfile } from '../hooks/use-profile';
+import { DevTools } from './dev-tools';
 
 export function ProfileOverview() {
   const email = useSession().session?.user.email;
@@ -71,6 +72,7 @@ export function ProfileOverview() {
           </Card>
           <RewardsSection />
           <ReminderSettings />
+          {__DEV__ && <DevTools />}
           <SectionHeader title="Training preferences" />
           {prefs.data ? (
             <PreferenceSummary prefs={prefs.data} />

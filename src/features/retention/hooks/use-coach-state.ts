@@ -7,6 +7,8 @@ import type { Physique } from '@/features/coach/services/physique';
 import { usePreferences } from '@/features/profile/hooks/use-profile';
 import { useSessions, useWeeklyTarget } from '@/features/progress';
 
+import { useMoodPreview } from '../mood-preview';
+
 import {
   computeMood,
   nextMoodChangeAt,
@@ -93,9 +95,11 @@ export function useCoachState(): { data: CoachState | undefined; isPending: bool
     return () => sub.remove();
   }, []);
 
+  const preview = useMoodPreview((s) => s.preview);
   if (!ready || !streak) return { data: undefined, isPending: true };
 
-  const result = computeMood({ ...moodInput, now });
+  const live = computeMood({ ...moodInput, now });
+  const result = __DEV__ && preview ? { ...live, ...preview } : live;
   const coach = choice.data?.coach ?? 'bro';
   // Same line for a given mood all day, so the card's text doesn't change on every render.
   const seed = Number(today.replaceAll('-', ''));

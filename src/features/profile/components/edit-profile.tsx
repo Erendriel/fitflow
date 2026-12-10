@@ -6,7 +6,12 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { PreferenceInput, preferenceCopy } from '@/features/onboarding/components/preference-input';
 import { ProfileFields, useProfileForm } from '@/features/onboarding/components/profile-fields';
 import { trainingDaysCopy, WeekdayPicker } from '@/features/onboarding/components/weekday-picker';
-import { preferencesSchema, type Draft, type PreferenceField, type Preferences } from '@/features/onboarding/schemas';
+import {
+  preferencesSchema,
+  type Draft,
+  type PreferenceField,
+  type Preferences,
+} from '@/features/onboarding/schemas';
 import { defaultTrainingDays } from '@/features/retention';
 import { useActivePlan, useAssignPlan } from '@/features/workouts/hooks/use-plans';
 import type { Profile } from '@/infrastructure/repositories/profile-repository';
@@ -49,7 +54,9 @@ export function EditProfile() {
 
 function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferences | null }) {
   const form = useProfileForm(profile);
-  const [draft, setDraft] = useState<Draft>(prefs ? { ...prefs, trainingDays: prefs.trainingDays ?? undefined } : { equipment: [] });
+  const [draft, setDraft] = useState<Draft>(
+    prefs ? { ...prefs, trainingDays: prefs.trainingDays ?? undefined } : { equipment: [] },
+  );
   const save = useSaveProfile();
   const recommendFor = useRecommendFor();
   const assign = useAssignPlan();
@@ -75,12 +82,16 @@ function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferen
                   void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                   router.back();
                 },
-                onError: () => Alert.alert("Couldn't switch plans", 'Your profile is saved. Try again from Workouts.'),
+                onError: () =>
+                  Alert.alert("Couldn't switch plans", 'Your profile is saved. Try again from Workouts.'),
               }),
           },
         ]);
       },
-      onError: () => Alert.alert("Couldn't check for a better plan", 'Your profile is saved.', [{ text: 'OK', onPress: () => router.back() }]),
+      onError: () =>
+        Alert.alert("Couldn't check for a better plan", 'Your profile is saved.', [
+          { text: 'OK', onPress: () => router.back() },
+        ]),
     });
 
   const submit = () =>
@@ -92,10 +103,14 @@ function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferen
         {
           onSuccess: () => {
             if (sameJson(planInputs(prefs), planInputs(next))) return router.back();
-            Alert.alert('Update your plan?', 'Your preferences changed. Want us to look for a plan that fits them better?', [
-              { text: 'Not now', style: 'cancel', onPress: () => router.back() },
-              { text: 'Find a plan', onPress: () => offerSwitch(next) },
-            ]);
+            Alert.alert(
+              'Update your plan?',
+              'Your preferences changed. Want us to look for a plan that fits them better?',
+              [
+                { text: 'Not now', style: 'cancel', onPress: () => router.back() },
+                { text: 'Find a plan', onPress: () => offerSwitch(next) },
+              ],
+            );
           },
           onError: () => Alert.alert("Couldn't save", 'Check your connection and try again.'),
         },
@@ -117,7 +132,11 @@ function EditProfileForm({ profile, prefs }: { profile: Profile; prefs: Preferen
               <SectionHeader title={preferenceCopy[field].title} />
               <Text variant="caption">{preferenceCopy[field].subtitle}</Text>
             </View>
-            <PreferenceInput field={field} draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
+            <PreferenceInput
+              field={field}
+              draft={draft}
+              onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
+            />
           </View>
           {field === 'daysPerWeek' && draft.daysPerWeek != null && (
             <View style={styles.section}>

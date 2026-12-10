@@ -43,7 +43,9 @@ export function useCoachReminders() {
   useEffect(() => {
     if (!key) return;
     const [i, s] = JSON.parse(key) as [NonNullable<typeof input>, NonNullable<typeof settings>];
-    scheduleCoachReminders({ ...i, now: new Date() }, s).catch((e: unknown) => console.warn('reminder scheduling failed', e));
+    scheduleCoachReminders({ ...i, now: new Date() }, s).catch((e: unknown) =>
+      console.warn('reminder scheduling failed', e),
+    );
   }, [key]);
 }
 
