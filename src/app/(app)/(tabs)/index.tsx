@@ -1,12 +1,5 @@
-import { Text } from '@/shared/components';
-import { Screen } from '@/shared/layouts';
+import { HomeDashboard } from '@/features/workouts/components/home-dashboard';
 
-// Placeholder until Phase 3.
 export default function HomeScreen() {
-  return (
-    <Screen>
-      <Text variant="title">Home</Text>
-      <Text color="textMuted">Coming in Phase 3.</Text>
-    </Screen>
-  );
+  return <HomeDashboard />;
 }

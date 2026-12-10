@@ -6,6 +6,7 @@ export default function ProfileLayout() {
   return (
     <Stack screenOptions={stackScreenOptions}>
       <Stack.Screen name="index" options={{ title: 'Profile', headerLargeTitle: true }} />
+      <Stack.Screen name="edit" options={{ title: 'Edit profile' }} />
     </Stack>
   );
 }

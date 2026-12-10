@@ -1,12 +1,15 @@
-import { Text } from '@/shared/components';
+import { useState } from 'react';
+
+import { MyPlan } from '@/features/workouts/components/my-plan';
+import { WorkoutsSegments, type WorkoutsSegment } from '@/features/workouts/components/workouts-segments';
 import { Screen } from '@/shared/layouts';
 
-// Placeholder until Phase 4.
 export default function WorkoutsScreen() {
+  const [segment, setSegment] = useState<WorkoutsSegment>('plan');
   return (
-    <Screen>
-      <Text variant="title">Your plan</Text>
-      <Text color="textMuted">Coming in Phase 4.</Text>
+    <Screen edges={[]}>
+      <WorkoutsSegments value={segment} onChange={setSegment} />
+      {segment === 'plan' ? <MyPlan /> : null /* TODO(lead): mount <ExerciseLibrary /> */}
     </Screen>
   );
 }

@@ -261,7 +261,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "assign_plan":
+{ Args: { "p_plan_id": string }; Returns: {
+              "created_at": string,
+"ended_on": string | null,
+"id": string,
+"plan_id": string,
+"started_on": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "plan_assignments"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "equipment": "none"|"dumbbells"|"resistance_bands"|"full_gym","exercise_category": "full_body"|"chest"|"back"|"shoulders"|"arms"|"legs"|"core"|"cardio","experience_level": "beginner"|"intermediate"|"advanced","fitness_goal": "lose_weight"|"build_muscle"|"improve_endurance"|"stay_active"|"general_fitness","session_status": "completed"|"cancelled","training_location": "home"|"gym"|"outdoors"
