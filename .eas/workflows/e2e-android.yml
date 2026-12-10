@@ -1,0 +1,28 @@
+# Builds an Android preview APK and runs the Maestro flows in .maestro/ on an EAS Android Emulator.
+# Run manually: npx eas-cli@latest workflow:run .eas/workflows/e2e-android.yml
+# Needs: `eas init` (links the project), and EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY
+# set in the EAS "preview" environment, pointing at a Supabase project the emulator can reach
+# (a hosted project with email confirmation off, not 127.0.0.1). See .maestro/README.md.
+name: E2E Android
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_android:
+    name: Build Android preview APK
+    type: build
+    params:
+      platform: android
+      profile: preview
+
+  maestro_android:
+    name: Maestro E2E
+    needs: [build_android]
+    type: maestro
+    environment: preview
+    runs_on: linux-medium-nested-virtualization
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      flow_path: ./.maestro
+      retries: 1

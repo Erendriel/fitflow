@@ -1,0 +1,19 @@
+# Log in: registers a throwaway account, signs out, then signs back in with the same credentials.
+appId: com.fitflow.app
+name: Log in
+tags:
+  - auth
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/register.yaml
+- tapOn: 'Not you\? Sign out'
+- tapOn: "(?i)sign out" # confirmation dialog button (full match: not the link or the "Sign out?" title)
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- runFlow: subflows/login.yaml
+# Signed in, not onboarded yet: the auth gate routes to onboarding.
+- extendedWaitUntil:
+    visible: "First, a little about you"
+    timeout: 30000
+- assertNotVisible: "Welcome back"

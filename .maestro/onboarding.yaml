@@ -1,0 +1,11 @@
+# Onboarding: all 7 steps -> plan reveal -> Start -> Home shows the recommended plan.
+appId: com.fitflow.app
+name: Onboarding
+tags:
+  - onboarding
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/register.yaml
+- runFlow: subflows/onboard.yaml
+- assertVisible: "Your plan: .*"
+- assertVisible: "0 of [0-9]+ workouts this week"

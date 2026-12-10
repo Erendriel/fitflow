@@ -1,0 +1,12 @@
+# Complete a workout: one set, End workout -> Finish now -> summary -> Done -> Home counts it this week.
+appId: com.fitflow.app
+name: Complete a workout
+tags:
+  - workout
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/register.yaml
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/start-workout.yaml
+- runFlow: subflows/finish-workout.yaml
+- assertVisible: "1 of [0-9]+ workouts this week"

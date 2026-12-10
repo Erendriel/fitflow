@@ -1,0 +1,11 @@
+# From the sign-in screen: signs in with output.email / output.password.
+appId: com.fitflow.app
+---
+- tapOn: "you@example.com" # placeholder (hint text) of the empty Email input
+- inputText: ${output.email}
+- tapOn: # label Text + input both match "Password"; the input comes second
+    text: "Password"
+    index: 1
+- inputText: ${output.password}
+- hideKeyboard
+- tapOn: "Sign in"

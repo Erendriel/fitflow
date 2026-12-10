@@ -1,0 +1,17 @@
+# View progress: after one finished workout the Progress tab shows 1 workout and a streak of 1+ days.
+appId: com.fitflow.app
+name: View progress
+tags:
+  - progress
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/register.yaml
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/start-workout.yaml
+- runFlow: subflows/finish-workout.yaml
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: "Workouts: 1"
+    timeout: 20000
+- assertVisible: 'Current streak [1-9][0-9]* days?\. Longest streak [1-9][0-9]* days?\.'
+- assertNotVisible: "No workouts yet"

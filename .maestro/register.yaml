@@ -1,0 +1,10 @@
+# Register: a new account signs in straight away and lands on onboarding step 1.
+appId: com.fitflow.app
+name: Register
+tags:
+  - auth
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/register.yaml
+- assertVisible: "Step 1 of 7"
+- assertVisible: 'Not you\? Sign out'

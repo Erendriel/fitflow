@@ -1,0 +1,9 @@
+# Starts the app signed out with an empty local database.
+appId: com.fitflow.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true # iOS only: SecureStore keeps the Supabase session in the keychain
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000 # cold start + splash + fonts

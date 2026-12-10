@@ -1,0 +1,52 @@
+# From onboarding step 1: answers all 7 steps, waits for the plan reveal and opens Home.
+appId: com.fitflow.app
+---
+# 1. Profile
+- assertVisible: "Step 1 of 7"
+- tapOn: 'What should we call you\?' # Name input placeholder
+- inputText: "E2E"
+- tapOn: "30" # Age input placeholder
+- inputText: "30"
+- hideKeyboard
+- tapOn: "Continue"
+# 2. Goal
+- assertVisible: 'What''s your main goal\?'
+- tapOn: "General fitness"
+- scrollUntilVisible:
+    element: "Continue"
+- tapOn: "Continue"
+# 3. Level
+- assertVisible: 'How experienced are you\?'
+- tapOn: "Beginner"
+- scrollUntilVisible:
+    element: "Continue"
+- tapOn: "Continue"
+# 4. Days per week
+- assertVisible: 'How many days a week\?'
+- tapOn: "3 days a week"
+- tapOn: "Continue"
+# 5. Session length
+- assertVisible: 'How long per session\?'
+- tapOn: "30 minutes"
+- tapOn: "Continue"
+# 6. Location
+- assertVisible: 'Where will you train\?'
+- tapOn: "Home"
+- scrollUntilVisible:
+    element: "Continue"
+- tapOn: "Continue"
+# 7. Equipment
+- assertVisible: 'What equipment do you have\?'
+- assertVisible: "Step 7 of 7"
+- tapOn: "No equipment"
+- scrollUntilVisible:
+    element: "Build my plan"
+- tapOn: "Build my plan"
+# Plan reveal
+- extendedWaitUntil:
+    visible: "Why this plan"
+    timeout: 30000 # network: saves the profile and builds the plan
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: '(Next workout|Week complete\. Go again): .*'
+    timeout: 20000

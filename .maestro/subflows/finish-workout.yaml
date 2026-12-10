@@ -1,0 +1,16 @@
+# In the player: logs one set, ends early via "Finish now", checks the summary and returns Home.
+appId: com.fitflow.app
+---
+- tapOn: "Done set"
+- tapOn: "End workout"
+- assertVisible: 'End workout\?'
+- tapOn: "(?i)finish now" # Android dialogs may render button text in caps
+- extendedWaitUntil:
+    visible: "Done"
+    timeout: 30000 # saving the session
+- assertVisible: "(Completed|Ended early)"
+- assertVisible: "Active time: .*"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: '(Next workout|Week complete\. Go again): .*'
+    timeout: 20000

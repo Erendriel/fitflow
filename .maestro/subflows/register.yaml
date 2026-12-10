@@ -1,0 +1,24 @@
+# From the sign-in screen: creates a new account with a unique email and lands on onboarding.
+# Sets output.email / output.password for later steps (e.g. logging back in).
+# Requires email confirmation to be off (local Supabase default: auth.email.enable_confirmations = false).
+appId: com.fitflow.app
+---
+- evalScript: ${output.email = 'e2e-' + Date.now() + '@example.com'}
+- evalScript: ${output.password = E2E_PASSWORD || 'fitflow-e2e-pass'}
+- tapOn: 'New here\? Create an account'
+- assertVisible: "Create your account"
+- tapOn: # label Text + input both match "Name"; the input comes second
+    text: "Name"
+    index: 1
+- inputText: "E2E Tester"
+- tapOn: "you@example.com" # placeholder (hint text) of the empty Email input
+- inputText: ${output.email}
+- tapOn: # label Text + input both match "Password"; the input comes second
+    text: "Password"
+    index: 1
+- inputText: ${output.password}
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "First, a little about you"
+    timeout: 30000 # network: sign-up + profile fetch

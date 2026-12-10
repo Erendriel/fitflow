@@ -1,0 +1,13 @@
+# Start a workout: Home next workout -> plan session -> Start workout -> player Start -> first set.
+appId: com.fitflow.app
+name: Start a workout
+tags:
+  - workout
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/register.yaml
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/start-workout.yaml
+- assertVisible: "End workout"
+- assertVisible: "Pause"
+- assertVisible: "Workout time .*"

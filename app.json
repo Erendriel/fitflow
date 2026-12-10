@@ -8,9 +8,11 @@
     "scheme": "fitflow",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "com.fitflow.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.fitflow.app",
       "adaptiveIcon": {
         "backgroundColor": "#101210",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
