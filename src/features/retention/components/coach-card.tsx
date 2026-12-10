@@ -171,10 +171,11 @@ function ComebackBanner({ needed, done, daysLeft }: NonNullable<CoachState['stre
 }
 
 // The body tells the physique (thin → skeleton); the face in the bubble tells the mood.
-const PORTRAIT = 48;
+// Next to the 140 pt figure a phone leaves ~140 pt inside the bubble, so the portrait sits above the name.
+const PORTRAIT = 120;
 
 const styles = StyleSheet.create({
-  speaker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  speaker: { alignItems: 'center', gap: spacing.xs },
   card: { gap: spacing.lg },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   figure: { minWidth: FIGURE, minHeight: FIGURE, alignItems: 'center', justifyContent: 'center' },

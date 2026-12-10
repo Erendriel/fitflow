@@ -120,7 +120,7 @@ function RewardsSection() {
             mood={mood}
             outfit={outfitFromCode(choice?.coach_outfit)}
             band={bandFromCode(choice?.coach_band)}
-            size={48}
+            size={72}
           />
         </View>
         <View style={styles.navCopy}>
