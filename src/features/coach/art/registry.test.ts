@@ -13,7 +13,7 @@ const q = (p: Partial<ArtQuery>): ArtQuery => ({ coach: 'bro', mood: 'happy', va
 describe('artFor', () => {
   it.each<[string, Partial<ArtQuery>, unknown]>([
     ['gone is the grave (full)', { mood: 'gone', physique: null }, 1],
-    ['gone is the grave (bust)', { mood: 'gone', variant: 'bust' }, 1],
+    ['gone bust without a ghost uses the grave', { mood: 'gone', variant: 'bust' }, 1],
     ['bust uses the mood picture', { variant: 'bust' }, 2],
     ['bust without that mood falls back', { variant: 'bust', mood: 'angry' }, null],
     ['fit wears the outfit', { physique: 'fit', outfit: 'boxer' }, 3],
@@ -29,8 +29,15 @@ describe('artFor', () => {
     expect(artFor(q(query), art)).toBe(expected);
   });
 
-  it('is empty until PNGs are added', () => {
-    expect(artFor(q({ physique: 'fit' }))).toBeNull();
+  it('the shipped registry covers every mood and physique for both coaches', () => {
+    for (const coach of ['bro', 'sis'] as const) {
+      for (const physique of ['buff', 'fit', 'lean', 'skinny', 'skeleton'] as const) {
+        expect(artFor({ coach, mood: 'happy', physique, variant: 'full' })).not.toBeNull();
+      }
+      for (const mood of ['proud', 'happy', 'chill', 'bored', 'grumpy', 'angry', 'gone'] as const) {
+        expect(artFor({ coach, mood, variant: 'bust' })).not.toBeNull();
+      }
+    }
   });
 });
 
@@ -46,4 +53,10 @@ describe('alternative versions', () => {
       artFor({ coach: 'bro', mood: 'happy', variant: 'full', physique: 'fit', outfit: 'boxer' }, art),
     ).toBe(21);
   });
+});
+
+test('gone bust prefers the ghost portrait', () => {
+  const art: ArtRegistry = { 'sis-grave': 1, 'sis-mood-gone': 9 };
+  expect(artFor({ coach: 'sis', mood: 'gone', variant: 'bust' }, art)).toBe(9);
+  expect(artFor({ coach: 'sis', mood: 'gone', variant: 'full' }, art)).toBe(1);
 });

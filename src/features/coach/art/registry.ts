@@ -13,7 +13,8 @@
  * per day (`seed`), so the coach varies without flickering between renders.
  *
  * Selection (artFor), first match wins, otherwise null = procedural fallback:
- *   any variant, mood 'gone'      → grave
+ *   full, mood 'gone'             → grave
+ *   bust, mood 'gone'             → ghost portrait (mood-gone), else grave
  *   bust                          → mood
  *   full, physique fit or buff    → outfit (null outfit = starter), else physique
  *   full, other physiques         → physique (outfits only exist for the fit/buff body)
@@ -47,10 +48,12 @@ export function artFor(
 ) {
   const get = (key: string) => {
     const v = art[key];
-    if (v === undefined || typeof v === 'number') return v;
+    if (!Array.isArray(v)) return v as number | undefined;
     return v.length ? v[Math.abs(Math.trunc(seed)) % v.length] : undefined;
   };
-  if (mood === 'gone') return get(`${coach}-grave`) ?? null;
+  // Gone: the grave for the full figure, the ghost portrait for busts (grave if there's no ghost).
+  if (mood === 'gone')
+    return (variant === 'bust' ? get(`${coach}-mood-gone`) : undefined) ?? get(`${coach}-grave`) ?? null;
   if (variant === 'bust') return get(`${coach}-mood-${mood}`) ?? null;
   const body = physique ?? 'fit';
   const dressed =
