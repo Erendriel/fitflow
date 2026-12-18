@@ -40,3 +40,19 @@ Premium dark-mode fitness app: onboarding → recommended plan → guided workou
 - Interactive elements: `accessibilityRole`, a label when text is not enough, touch target ≥ 44pt, pressed feedback, and a light haptic on primary actions (`expo-haptics`).
 - No decorative buttons: every control does something real.
 - Animations use Reanimated and respect reduced motion.
+
+## Project status (updated 2026-12-18)
+Phase D (retention core, `docs/product/v2-plan.md` §10) is built and merged. Phases A, B, C, E, F, G are not started.
+- **Done:** weekly streak + Comeback Quest + shields; XP/coin ledgers and shop (server-side RPCs, RLS, pgTAP); hour-based coach mood with planned training days, rest-day tips and a gravestone state (`gone`) with revive; local reminders (`src/features/notifications`, settings in Profile, cancelled on sign-out in `auth/session-provider.tsx`); coach choice, locker and training-day onboarding; Home coach card and session rewards.
+- **Coach art:** illustrated PNG/WebP set for Gymbro (`bro`) and Gymsis (`sis`): 8 moods, physiques, ghosts, graves, and demos (squat, push-up, plank). Source PNGs go in `docs/coach/art/` as `<coach>-<kind>-<name>-<n>.png`; `scripts/build-coach-art.mjs` optimizes them into `assets/coach/` and generates `src/features/coach/art/generated.ts`; `registry.ts` maps state to image (`CoachArt` falls back to the SVG rig when there is none). Alternate versions rotate daily.
+- **Shop MVP:** sells shields and programs only; outfits and bands stay inactive until their art exists.
+- **Dev tools:** Profile → Developer (Expo Go only): preview any mood/physique, send a test notification in 10 s.
+- **Pending:** 9 more exercise demos (user is generating them: `<coach>-demo-<exercise>-1/-2.png`, then re-run the art script and register); full check on the merged tree (typecheck, lint, tests, `supabase test db`, integration); `LICENSE` holder name (ask the user, do not guess); admin panel, nutrition, social, widgets (phases A-C, E-G).
+
+## Session history
+- **2026-12-10:** v2 market research and plan (`docs/product/v2-plan.md`); decisions: Laravel + React admin, two original coaches, build retention (D) first.
+- **Phase D data layer:** weekly-streak, mood, levels and reminder-planner services; DB ledgers, rewards, shop, per-user timezone, fixes to level/streak formulas to match the client.
+- **Coach rig:** SVG Gymbro/Gymsis with moods, physiques, outfits and demos; mood v2 by hours (skeleton near day end, grave after days), rest-day tips instead of nagging.
+- **Integration:** `CoachArt`, Home card, session rewards, shop, locker, reminders and Profile settings; fixed outfit code mapping (`outfit-xxx`) and cancel-on-sign-out.
+- **Illustrated art:** user-generated images wired in (51 assets, ~2.2 MB), picker uses happy portraits, demo frames aligned by silhouette, plank animates from push-up pose.
+- **2026-12-18:** Profile Developer tools; mood portraits shown on Home bubble (120 px) and Profile avatar (72 px). Expo dev server was found stopped and needs restarting.
