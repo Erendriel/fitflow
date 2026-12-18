@@ -215,6 +215,8 @@ reset role;
 
 -- ---------------------------------------------------------------- shop (user 8)
 reset role;
+-- The MVP ships cosmetics inactive; this test is about the purchase mechanics.
+update public.shop_items set active = true where id in ('b0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000003');
 insert into public.coin_ledger (user_id, amount, reason, ref) values ('00000000-0000-4000-8000-000000000008', 500, 'week_hit', 'test:1');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
