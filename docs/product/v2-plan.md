@@ -76,7 +76,7 @@ Roles in Supabase: `user`, `coach`, `admin` (custom JWT claim + RLS).
 | A | Media and roles: Storage buckets, roles/RLS, video in exercises, seed real demo images | - |
 | B | Admin web: exercises, routines/programs, publish flow | A |
 | C | UI refresh with real media; Explore; video player | A |
-| D | Retention core: mascot + moods, weekly streak + Comeback Quest, XP/coins ledger, shop, local notifications | - |
+| D | **Done (2026-12-18).** Retention core: mascot + moods, weekly streak + Comeback Quest, XP/coins ledger, shop, local notifications | - |
 | E | Nutrition: model, admin editor, Today's meals, shopping list | B |
 | F | Social: profiles/usernames, friends, squads, nudges, challenges, server push | D |
 | G | iOS widget + Live Activity (dev build) | D |
